@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Luckiest+Guy&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=8">
+    <link rel="stylesheet" href="css/styles.css?v=9">
 </head>
 
 <body>
@@ -34,10 +34,10 @@
                     <span data-i18n="tab_shinydex">ShinyDex</span>
                 </button>
             </nav>
-            <div class="lang-switch" role="group" aria-label="Idioma / Language">
-                <button type="button" class="lang-btn" data-lang="es">ES</button>
-                <button type="button" class="lang-btn" data-lang="en">EN</button>
-            </div>
+            <select id="lang-select" class="lang-select" aria-label="Idioma / Language">
+                <option value="es">🌐 ES</option>
+                <option value="en">🌐 EN</option>
+            </select>
         </div>
     </header>
 
@@ -223,7 +223,7 @@
         </div>
     </dialog>
 
-    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/app.js?v=9"></script>
 </body>
 
 </html>

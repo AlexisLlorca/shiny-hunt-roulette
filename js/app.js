@@ -97,28 +97,28 @@ function applyStaticTranslations() {
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.lang === lang);
-  });
+  const langSelect = document.getElementById('lang-select');
+  if (langSelect) langSelect.value = lang;
 }
 
 function setupLanguageSwitcher() {
-  document.querySelectorAll('.lang-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      setLang(btn.dataset.lang);
-      applyStaticTranslations();
-      if (gamesData) {
-        renderCollection();
-        updatePoolCounter();
-        updateSpinButtonLabel();
-        if (selectedPokemon) {
-          renderResultCard();
-        } else {
-          renderEmptyCard();
-        }
-        if (shinyDex) shinyDex.render();
+  const langSelect = document.getElementById('lang-select');
+  if (!langSelect) return;
+
+  langSelect.addEventListener('change', () => {
+    setLang(langSelect.value);
+    applyStaticTranslations();
+    if (gamesData) {
+      renderCollection();
+      updatePoolCounter();
+      updateSpinButtonLabel();
+      if (selectedPokemon) {
+        renderResultCard();
+      } else {
+        renderEmptyCard();
       }
-    });
+      if (shinyDex) shinyDex.render();
+    }
   });
 }
 
