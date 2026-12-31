@@ -1,6 +1,8 @@
 // Módulo Mini-Wiki en español de España: carga bajo demanda desde PokéAPI
 // estadísticas base, tipos, habilidades oficiales en español y rutas con % de aparición
 
+import { getLang, t } from './i18n.js';
+
 const wikiCache = new Map();
 const abilityNameCache = new Map();
 const moveInfoCache = new Map();
@@ -46,33 +48,33 @@ const DAMAGE_CLASS_LABELS = {
 };
 
 const TYPE_INFO = {
-  normal: { label: 'Normal', color: '#9ca3af' },
-  fire: { label: 'Fuego', color: '#f97316' },
-  water: { label: 'Agua', color: '#3b82f6' },
-  electric: { label: 'Eléctrico', color: '#eab308' },
-  grass: { label: 'Planta', color: '#22c55e' },
-  ice: { label: 'Hielo', color: '#38bdf8' },
-  fighting: { label: 'Lucha', color: '#dc2626' },
-  poison: { label: 'Veneno', color: '#a855f7' },
-  ground: { label: 'Tierra', color: '#d97706' },
-  flying: { label: 'Volador', color: '#818cf8' },
-  psychic: { label: 'Psíquico', color: '#ec4899' },
-  bug: { label: 'Bicho', color: '#84cc16' },
-  rock: { label: 'Roca', color: '#b45309' },
-  ghost: { label: 'Fantasma', color: '#7c3aed' },
-  dragon: { label: 'Dragón', color: '#4f46e5' },
-  dark: { label: 'Siniestro', color: '#475569' },
-  steel: { label: 'Acero', color: '#64748b' },
-  fairy: { label: 'Hada', color: '#f472b6' },
+  normal: { es: 'Normal', en: 'Normal', color: '#9ca3af' },
+  fire: { es: 'Fuego', en: 'Fire', color: '#f97316' },
+  water: { es: 'Agua', en: 'Water', color: '#3b82f6' },
+  electric: { es: 'Eléctrico', en: 'Electric', color: '#eab308' },
+  grass: { es: 'Planta', en: 'Grass', color: '#22c55e' },
+  ice: { es: 'Hielo', en: 'Ice', color: '#38bdf8' },
+  fighting: { es: 'Lucha', en: 'Fighting', color: '#dc2626' },
+  poison: { es: 'Veneno', en: 'Poison', color: '#a855f7' },
+  ground: { es: 'Tierra', en: 'Ground', color: '#d97706' },
+  flying: { es: 'Volador', en: 'Flying', color: '#818cf8' },
+  psychic: { es: 'Psíquico', en: 'Psychic', color: '#ec4899' },
+  bug: { es: 'Bicho', en: 'Bug', color: '#84cc16' },
+  rock: { es: 'Roca', en: 'Rock', color: '#b45309' },
+  ghost: { es: 'Fantasma', en: 'Ghost', color: '#7c3aed' },
+  dragon: { es: 'Dragón', en: 'Dragon', color: '#4f46e5' },
+  dark: { es: 'Siniestro', en: 'Dark', color: '#475569' },
+  steel: { es: 'Acero', en: 'Steel', color: '#64748b' },
+  fairy: { es: 'Hada', en: 'Fairy', color: '#f472b6' },
 };
 
 const STAT_LABELS = {
-  hp: 'PS',
-  attack: 'Ataque',
-  defense: 'Defensa',
-  'special-attack': 'At. Esp.',
-  'special-defense': 'Def. Esp.',
-  speed: 'Velocidad',
+  hp: { es: 'PS', en: 'HP' },
+  attack: { es: 'Ataque', en: 'Attack' },
+  defense: { es: 'Defensa', en: 'Defense' },
+  'special-attack': { es: 'At. Esp.', en: 'Sp. Atk' },
+  'special-defense': { es: 'Def. Esp.', en: 'Sp. Def' },
+  speed: { es: 'Velocidad', en: 'Speed' },
 };
 
 const METHOD_LABELS = {
@@ -294,19 +296,26 @@ function getStatColor(val) {
 }
 
 /**
- * Obtiene el nombre oficial en español de España de una habilidad desde PokéAPI (con caché).
+ * Obtiene el nombre oficial en español o inglés de una habilidad desde PokéAPI (con caché).
  */
-async function fetchAbilitySpanishName(abilityUrl, fallbackSlug) {
-  if (abilityNameCache.has(fallbackSlug)) {
-    return abilityNameCache.get(fallbackSlug);
+async function fetchAbilityLocalizedName(abilityUrl, fallbackSlug) {
+  const lang = getLang();
+  const cacheKey = `${lang}:${fallbackSlug}`;
+  if (abilityNameCache.has(cacheKey)) {
+    return abilityNameCache.get(cacheKey);
+  }
+  if (lang === 'en') {
+    const enName = formatSlug(fallbackSlug);
+    abilityNameCache.set(cacheKey, enName);
+    return enName;
   }
   try {
     const res = await fetch(abilityUrl);
     if (!res.ok) throw new Error('HTTP error');
     const json = await res.json();
-    const esEntry = json.names?.find((n) => n.language?.name === 'es');
-    const translated = esEntry ? esEntry.name : formatSlug(fallbackSlug);
-    abilityNameCache.set(fallbackSlug, translated);
+    const entry = json.names?.find((n) => n.language?.name === lang);
+    const translated = entry ? entry.name : formatSlug(fallbackSlug);
+    abilityNameCache.set(cacheKey, translated);
     return translated;
   } catch {
     return formatSlug(fallbackSlug);
@@ -314,24 +323,27 @@ async function fetchAbilitySpanishName(abilityUrl, fallbackSlug) {
 }
 
 /**
- * Obtiene nombre oficial en español, tipo, categoría y potencia de un movimiento desde PokéAPI (con caché).
+ * Obtiene nombre oficial en español/inglés, tipo, categoría y potencia de un movimiento desde PokéAPI (con caché).
  */
-async function fetchMoveSpanishInfo(moveUrl, fallbackSlug) {
-  if (moveInfoCache.has(fallbackSlug)) {
-    return moveInfoCache.get(fallbackSlug);
+async function fetchMoveLocalizedInfo(moveUrl, fallbackSlug) {
+  const lang = getLang();
+  const cacheKey = `${lang}:${fallbackSlug}`;
+  if (moveInfoCache.has(cacheKey)) {
+    return moveInfoCache.get(cacheKey);
   }
   try {
     const res = await fetch(moveUrl);
     if (!res.ok) throw new Error('HTTP error');
     const json = await res.json();
-    const esEntry = json.names?.find((n) => n.language?.name === 'es');
+    const entry = json.names?.find((n) => n.language?.name === lang);
+    const dmgEn = formatSlug(json.damage_class?.name || '');
     const info = {
-      name: esEntry ? esEntry.name : formatSlug(fallbackSlug),
+      name: entry ? entry.name : formatSlug(fallbackSlug),
       type: json.type?.name || 'normal',
       power: json.power,
-      damageClass: DAMAGE_CLASS_LABELS[json.damage_class?.name] || '',
+      damageClass: lang === 'en' ? dmgEn : (DAMAGE_CLASS_LABELS[json.damage_class?.name] || dmgEn),
     };
-    moveInfoCache.set(fallbackSlug, info);
+    moveInfoCache.set(cacheKey, info);
     return info;
   } catch {
     return { name: formatSlug(fallbackSlug), type: 'normal', power: null, damageClass: '' };
@@ -342,8 +354,10 @@ async function fetchMoveSpanishInfo(moveUrl, fallbackSlug) {
  * Descarga (o recupera de caché) los datos completos y encuentros por ruta desde PokéAPI.
  */
 export async function fetchPokemonWikiData(pokemonId) {
-  if (wikiCache.has(pokemonId)) {
-    return wikiCache.get(pokemonId);
+  const lang = getLang();
+  const cacheKey = `${lang}:${pokemonId}`;
+  if (wikiCache.has(cacheKey)) {
+    return wikiCache.get(cacheKey);
   }
 
   const [detailRes, encRes] = await Promise.all([
@@ -352,25 +366,23 @@ export async function fetchPokemonWikiData(pokemonId) {
   ]);
 
   if (!detailRes.ok) {
-    throw new Error(`No se pudo cargar la ficha del Pokémon #${pokemonId}`);
+    throw new Error(`HTTP ${detailRes.status}`);
   }
 
   const detail = await detailRes.json();
   const rawEncounters = encRes.ok ? await encRes.json() : [];
 
-  // Traducimos las habilidades en paralelo a español de España
   const abilities = await Promise.all(
     detail.abilities.map(async (a) => ({
-      name: await fetchAbilitySpanishName(a.ability.url, a.ability.name),
+      name: await fetchAbilityLocalizedName(a.ability.url, a.ability.name),
       hidden: a.is_hidden,
     }))
   );
 
-  // Agrupamos encuentros por versión de juego -> lista de rutas con % y método
   const encountersByVersion = {};
 
   rawEncounters.forEach((loc) => {
-    const areaName = translateLocationName(loc.location_area.name);
+    const areaName = lang === 'en' ? formatSlug(loc.location_area.name) : translateLocationName(loc.location_area.name);
 
     loc.version_details.forEach((vd) => {
       const versionKey = vd.version.name;
@@ -382,9 +394,10 @@ export async function fetchPokemonWikiData(pokemonId) {
       vd.encounter_details.forEach((ed) => {
         const mKey = ed.method.name;
         const prev = byMethod.get(mKey);
+        const methodText = lang === 'en' ? formatSlug(mKey) : (METHOD_LABELS[mKey] || formatSlug(mKey));
         if (!prev) {
           byMethod.set(mKey, {
-            method: METHOD_LABELS[mKey] || formatSlug(mKey),
+            method: methodText,
             minLevel: ed.min_level,
             maxLevel: ed.max_level,
             chance: ed.chance,
@@ -396,11 +409,12 @@ export async function fetchPokemonWikiData(pokemonId) {
         }
       });
 
+      const lvPrefix = t('wiki_lvl_short');
       byMethod.forEach((info) => {
         encountersByVersion[versionKey].push({
           area: areaName,
           method: info.method,
-          levels: info.minLevel === info.maxLevel ? `Nv. ${info.minLevel}` : `Nv. ${info.minLevel}–${info.maxLevel}`,
+          levels: info.minLevel === info.maxLevel ? `${lvPrefix} ${info.minLevel}` : `${lvPrefix} ${info.minLevel}–${info.maxLevel}`,
           chance: info.chance,
         });
       });
@@ -458,10 +472,10 @@ export async function fetchPokemonWikiData(pokemonId) {
 
   const data = {
     id: detail.id,
-    types: detail.types.map((t) => t.type.name),
+    types: detail.types.map((tObj) => tObj.type.name),
     stats: detail.stats.map((s) => ({
       key: s.stat.name,
-      label: STAT_LABELS[s.stat.name] || s.stat.name,
+      label: STAT_LABELS[s.stat.name]?.[lang] || s.stat.name,
       value: s.base_stat,
     })),
     abilities,
@@ -473,15 +487,16 @@ export async function fetchPokemonWikiData(pokemonId) {
     movesByGroup,
   };
 
-  wikiCache.set(pokemonId, data);
+  wikiCache.set(cacheKey, data);
   return data;
 }
 
 /**
- * Renderiza la Mini-Wiki completa en español de España dentro del contenedor indicado.
+ * Renderiza la Mini-Wiki completa en el idioma activo (ES / EN) dentro del contenedor indicado.
  */
 export async function renderPokemonWiki(container, pokemon) {
-  container.innerHTML = '<p class="wiki-loading">Cargando estadísticas, habilidades y rutas en español...</p>';
+  const lang = getLang();
+  container.innerHTML = `<p class="wiki-loading">${t('wiki_loading')}</p>`;
 
   try {
     const data = await fetchPokemonWikiData(pokemon.id);
@@ -490,14 +505,14 @@ export async function renderPokemonWiki(container, pokemon) {
     const moveGroupKeys = Object.keys(data.movesByGroup);
 
     const typesHtml = data.types
-      .map((t) => {
-        const info = TYPE_INFO[t] || { label: t, color: '#64748b' };
-        return `<span class="type-pill" style="background:${info.color}">${info.label}</span>`;
+      .map((tp) => {
+        const info = TYPE_INFO[tp] || { es: tp, en: tp, color: '#64748b' };
+        return `<span class="type-pill" style="background:${info.color}">${info[lang] || tp}</span>`;
       })
       .join('');
 
     const abilitiesHtml = data.abilities
-      .map((a) => `<span class="ability-pill">${a.name}${a.hidden ? ' <em>(Oculta)</em>' : ''}</span>`)
+      .map((a) => `<span class="ability-pill">${a.name}${a.hidden ? ` <em>${t('wiki_hidden')}</em>` : ''}</span>`)
       .join('');
 
     const statsHtml = data.stats
@@ -523,36 +538,36 @@ export async function renderPokemonWiki(container, pokemon) {
         <div class="wiki-sprites">
           <div class="sprite-compare">
             <img src="${data.normalSprite}" alt="${pokemon.name} Normal">
-            <span>Normal</span>
+            <span>${t('wiki_normal')}</span>
           </div>
           <div class="sprite-compare is-shiny">
             <img src="${data.shinySprite}" alt="${pokemon.name} Shiny">
-            <span>Variocolor ✨</span>
+            <span>${t('wiki_shiny')}</span>
           </div>
         </div>
         <div class="wiki-meta">
           <div class="wiki-types">${typesHtml}</div>
-          <div class="wiki-phys">Altura: <strong>${data.height} m</strong> · Peso: <strong>${data.weight} kg</strong></div>
+          <div class="wiki-phys">${t('wiki_height')} <strong>${data.height} m</strong> · ${t('wiki_weight')} <strong>${data.weight} kg</strong></div>
           <div class="wiki-abilities">${abilitiesHtml}</div>
         </div>
       </div>
 
       <div class="wiki-section">
         <div class="wiki-section-head">
-          <h4>Estadísticas Base</h4>
-          <span class="bst-badge">Total: ${totalBst}</span>
+          <h4>${t('wiki_stats_title')}</h4>
+          <span class="bst-badge">${t('wiki_total')} ${totalBst}</span>
         </div>
         <div class="stats-chart">${statsHtml}</div>
       </div>
 
       <div class="wiki-section">
         <div class="wiki-section-head">
-          <h4>Rutas y % de aparición por juego</h4>
+          <h4>${t('wiki_routes_title')}</h4>
           ${
             versionKeys.length > 0
               ? `<select id="wiki-version-select" class="wiki-select">
                   ${versionKeys
-                    .map((k) => `<option value="${k}">${VERSION_LABELS[k] || formatSlug(k)}</option>`)
+                    .map((k) => `<option value="${k}">${lang === 'en' ? formatSlug(k) : (VERSION_LABELS[k] || formatSlug(k))}</option>`)
                     .join('')}
                  </select>`
               : ''
@@ -560,7 +575,7 @@ export async function renderPokemonWiki(container, pokemon) {
         </div>
         <div id="wiki-encounters-list" class="encounters-list"></div>
         <div class="wiki-ext-links">
-          <span>¿Buscas rutas de Switch (Gen 8–9) o más detalles?</span>
+          <span>${t('wiki_ext_prompt')}</span>
           <a href="https://www.wikidex.net/wiki/${wikidexName}" target="_blank" rel="noopener">WikiDex (ES) ↗</a>
           <a href="https://www.serebii.net/pokedex-sv/${pokemon.name.toLowerCase()}/" target="_blank" rel="noopener">Serebii SV ↗</a>
           <a href="https://www.serebii.net/pokedex-swsh/${pokemon.name.toLowerCase()}/" target="_blank" rel="noopener">Serebii SwSh ↗</a>
@@ -569,20 +584,20 @@ export async function renderPokemonWiki(container, pokemon) {
 
       <div class="wiki-section">
         <div class="wiki-section-head">
-          <h4>Movimientos (Nivel y MT)</h4>
+          <h4>${t('wiki_moves_title')}</h4>
           ${
             moveGroupKeys.length > 0
               ? `<select id="wiki-move-group-select" class="wiki-select">
                   ${moveGroupKeys
-                    .map((k) => `<option value="${k}">${VERSION_GROUP_LABELS[k] || formatSlug(k)}</option>`)
+                    .map((k) => `<option value="${k}">${lang === 'en' ? formatSlug(k) : (VERSION_GROUP_LABELS[k] || formatSlug(k))}</option>`)
                     .join('')}
                  </select>`
               : ''
           }
         </div>
         <div class="move-tabs">
-          <button type="button" class="move-tab-btn active" data-move-tab="levelUp">Por Nivel</button>
-          <button type="button" class="move-tab-btn" data-move-tab="machine">Por MT</button>
+          <button type="button" class="move-tab-btn active" data-move-tab="levelUp">${t('wiki_moves_level')}</button>
+          <button type="button" class="move-tab-btn" data-move-tab="machine">${t('wiki_moves_tm')}</button>
         </div>
         <div id="wiki-moves-list" class="moves-list"></div>
       </div>
@@ -591,7 +606,7 @@ export async function renderPokemonWiki(container, pokemon) {
     const listEl = container.querySelector('#wiki-encounters-list');
 
     if (versionKeys.length === 0) {
-      listEl.innerHTML = `<p class="muted-small">PokéAPI no tiene rutas salvajes registradas para esta especie (puede ser evolución, inicial, legendario o exclusivo de Switch Gen 8–9). Usa WikiDex o Serebii justo abajo.</p>`;
+      listEl.innerHTML = `<p class="muted-small">${t('wiki_no_routes')}</p>`;
     } else {
       const renderVersion = (vKey) => {
         const rows = data.encountersByVersion[vKey] || [];
@@ -616,13 +631,12 @@ export async function renderPokemonWiki(container, pokemon) {
       selectEl.addEventListener('change', () => renderVersion(selectEl.value));
     }
 
-    // Sección de movimientos por Nivel y por MT
     const movesListEl = container.querySelector('#wiki-moves-list');
     const moveGroupSelect = container.querySelector('#wiki-move-group-select');
     const moveTabBtns = container.querySelectorAll('.move-tab-btn');
 
     if (moveGroupKeys.length === 0) {
-      movesListEl.innerHTML = '<p class="muted-small">Sin datos de movimientos disponibles.</p>';
+      movesListEl.innerHTML = `<p class="muted-small">${t('wiki_moves_none')}</p>`;
       return;
     }
 
@@ -634,31 +648,31 @@ export async function renderPokemonWiki(container, pokemon) {
       const list = group ? group[activeMoveTab] : [];
 
       if (list.length === 0) {
-        movesListEl.innerHTML = `<p class="muted-small">No aprende movimientos ${activeMoveTab === 'levelUp' ? 'por nivel' : 'por MT'} en esta versión.</p>`;
+        movesListEl.innerHTML = `<p class="muted-small">${t(activeMoveTab === 'levelUp' ? 'wiki_moves_empty_level' : 'wiki_moves_empty_tm')}</p>`;
         return;
       }
 
-      movesListEl.innerHTML = '<p class="muted-small">Cargando nombres de movimientos en español...</p>';
+      movesListEl.innerHTML = `<p class="muted-small">${t('wiki_moves_loading')}</p>`;
 
       const enriched = await Promise.all(
         list.map(async (m) => {
-          const info = await fetchMoveSpanishInfo(m.url, m.slug);
+          const info = await fetchMoveLocalizedInfo(m.url, m.slug);
           return { ...m, ...info };
         })
       );
 
       if (activeMoveTab === 'machine') {
-        enriched.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        enriched.sort((a, b) => a.name.localeCompare(b.name, lang));
       }
 
       movesListEl.innerHTML = enriched
         .map((m) => {
-          const typeInfo = TYPE_INFO[m.type] || { label: m.type, color: '#64748b' };
+          const typeInfo = TYPE_INFO[m.type] || { es: m.type, en: m.type, color: '#64748b' };
           const badge = activeMoveTab === 'levelUp'
-            ? `<span class="move-lvl">${m.level === 0 ? 'Evo' : `Nv. ${m.level}`}</span>`
-            : '<span class="move-lvl is-tm">MT</span>';
-          const meta = m.power ? `${m.damageClass} · Pot. ${m.power}` : m.damageClass;
-          const hazardTag = m.hazard ? '<span class="hazard-tag" title="Cuidado al cazarlo shiny: puede debilitarse o huir">⚠️ Riesgo</span>' : '';
+            ? `<span class="move-lvl">${m.level === 0 ? 'Evo' : `${t('wiki_lvl_short')} ${m.level}`}</span>`
+            : `<span class="move-lvl is-tm">${t('wiki_tm_short')}</span>`;
+          const meta = m.power ? `${m.damageClass} · ${t('wiki_pow_short')} ${m.power}` : m.damageClass;
+          const hazardTag = m.hazard ? `<span class="hazard-tag" title="${t('wiki_hazard_tip')}">${t('wiki_hazard')}</span>` : '';
           return `
             <div class="move-row">
               ${badge}
@@ -666,7 +680,7 @@ export async function renderPokemonWiki(container, pokemon) {
                 <strong>${m.name} ${hazardTag}</strong>
                 <span class="move-meta">${meta}</span>
               </div>
-              <span class="type-pill type-pill-sm" style="background:${typeInfo.color}">${typeInfo.label}</span>
+              <span class="type-pill type-pill-sm" style="background:${typeInfo.color}">${typeInfo[lang] || m.type}</span>
             </div>
           `;
         })
@@ -684,6 +698,6 @@ export async function renderPokemonWiki(container, pokemon) {
     moveGroupSelect.addEventListener('change', renderMoves);
     renderMoves();
   } catch (err) {
-    container.innerHTML = `<p class="muted-small">No se pudo cargar la ficha ahora mismo (${err.message}).</p>`;
+    container.innerHTML = `<p class="muted-small">${t('wiki_err', { msg: err.message })}</p>`;
   }
 }

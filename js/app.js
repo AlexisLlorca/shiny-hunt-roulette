@@ -13,6 +13,15 @@ import {
 } from './filters.js';
 import { RouletteWheel, buildWheelSample } from './wheel.js';
 import { ShinyDexManager } from './shinydex.js';
+import {
+  getLang,
+  setLang,
+  t,
+  getConsoleName,
+  getGameName,
+  getMethodName,
+  getMethodDescription,
+} from './i18n.js';
 
 // Estado global de la aplicación
 let allPokemon = [];
@@ -77,11 +86,78 @@ function setupFilters() {
   });
 }
 
+// Traduce todos los textos estáticos con data-i18n y actualiza las vistas dinámicas
+function applyStaticTranslations() {
+  const lang = getLang();
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+}
+
+function setupLanguageSwitcher() {
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setLang(btn.dataset.lang);
+      applyStaticTranslations();
+      if (gamesData) {
+        renderCollection();
+        updatePoolCounter();
+        updateSpinButtonLabel();
+        if (selectedPokemon) {
+          renderResultCard();
+        } else {
+          renderEmptyCard();
+        }
+        if (shinyDex) shinyDex.render();
+      }
+    });
+  });
+}
+
+function updateSpinButtonLabel() {
+  const spinBtn = document.getElementById('spin-btn');
+  if (!spinBtn) return;
+  if (stage === 'pokemon') {
+    spinBtn.textContent = t('spin_pokemon');
+  } else if (stage === 'game' && selectedPokemon) {
+    const games = getEligibleGamesForPokemon(selectedPokemon, gamesData.games, ownedGames);
+    spinBtn.textContent = t('spin_game', { count: games.length });
+    wheel.setSlices(games.map((g) => ({ label: getGameName(g), data: g })));
+  } else if (stage === 'method' && selectedPokemon && selectedGame) {
+    const methods = getEligibleMethodsForPokemonInGame(selectedPokemon, selectedGame, gamesData.methods);
+    spinBtn.textContent = t('spin_method', { count: methods.length });
+    wheel.setSlices(methods.map((m) => ({ label: getMethodName(m), data: m })));
+  } else if (stage === 'done') {
+    spinBtn.textContent = t('spin_new');
+  }
+}
+
+function renderEmptyCard() {
+  const card = document.getElementById('result-card');
+  card.classList.add('is-empty');
+  card.classList.remove('hidden');
+  card.innerHTML = `
+    <div class="empty-hunt">
+      <div class="empty-icon">✨</div>
+      <h3>${t('empty_title')}</h3>
+      <p>${t('empty_desc')}</p>
+    </div>
+  `;
+}
+
 // 3. Actualizar el contador y preparar la ruleta para la fase actual
 function updatePoolCounter() {
   const eligible = getEligiblePokemon(allPokemon, ownedGames, filters, getCapturedIds());
   const counter = document.getElementById('pool-counter');
-  counter.textContent = `${eligible.length} Pokémon disponibles en tu ruleta (${ownedGames.length} juegos marcados)`;
+  counter.textContent = t('pool_counter', { count: eligible.length, games: ownedGames.length });
 
   if (stage === 'pokemon' && wheel) {
     const { slices } = buildWheelSample(eligible, 16, (p) => `#${p.id} ${p.name}`);
@@ -112,20 +188,10 @@ function resetHunt() {
   clearActiveHunt();
 
   const spinBtn = document.getElementById('spin-btn');
-  spinBtn.textContent = '🎡 Girar Ruleta de Pokémon';
+  spinBtn.textContent = t('spin_pokemon');
   spinBtn.disabled = false;
 
-  const card = document.getElementById('result-card');
-  card.classList.add('is-empty');
-  card.classList.remove('hidden');
-  card.innerHTML = `
-    <div class="empty-hunt">
-      <div class="empty-icon">✨</div>
-      <h3>Tu objetivo de hoy</h3>
-      <p>Gira la ruleta para descubrir qué Pokémon shiny vas a cazar, en qué juego y con qué método.</p>
-    </div>
-  `;
-
+  renderEmptyCard();
   updateStepper();
   updatePoolCounter();
 }
@@ -148,7 +214,7 @@ function updateEncounterDisplay() {
   numEl.textContent = encounterCount;
   const odds = selectedMethod.odds || 4096;
   const cumulative = (1 - Math.pow(1 - 1 / odds, encounterCount)) * 100;
-  probEl.textContent = `${cumulative.toFixed(1)}% prob. acumulada (1/${odds})`;
+  probEl.textContent = t('prob_cumulative', { pct: cumulative.toFixed(1), odds });
 }
 
 // Muestra el progreso de la cacería (sprite shiny, juego, método, contador en vivo y botón de captura)
@@ -158,41 +224,41 @@ function renderResultCard() {
     return;
   }
 
-  const categoryLabels = {
-    normal: 'Estándar',
-    legendary: 'Legendario',
-    ultrabeast: 'Ultraente',
-    mythical: 'Singular',
-  };
+  const catLabel = t(`cat_${selectedPokemon.category}`) || t('cat_normal');
+  const methodDisplay = selectedMethod
+    ? (getMethodName(selectedMethod).includes('1/')
+        ? getMethodName(selectedMethod)
+        : `${getMethodName(selectedMethod)} (1/${selectedMethod.odds})`)
+    : t('pending_spin');
 
   card.classList.remove('hidden', 'is-empty');
   card.innerHTML = `
     <div class="result-header">
       <img class="shiny-sprite" src="${getShinySpriteUrl(selectedPokemon.id)}" alt="${selectedPokemon.name} Shiny">
       <div class="result-info">
-        <span class="badge">${categoryLabels[selectedPokemon.category] || 'Estándar'} · Gen ${selectedPokemon.gen}</span>
+        <span class="badge">${catLabel} · ${t('gen_short')} ${selectedPokemon.gen}</span>
         <h3>#${selectedPokemon.id} ${selectedPokemon.name} ✨</h3>
-        <p class="result-step"><strong>Juego:</strong> ${selectedGame ? selectedGame.name : 'Pendiente de tirar...'}</p>
-        <p class="result-step"><strong>Método:</strong> ${selectedMethod ? (selectedMethod.name.includes('1/') ? selectedMethod.name : `${selectedMethod.name} (1/${selectedMethod.odds})`) : 'Pendiente de tirar...'}</p>
-        ${selectedMethod ? `<p class="result-desc">${selectedMethod.description}</p>` : ''}
+        <p class="result-step"><strong>${t('label_game')}</strong> ${selectedGame ? getGameName(selectedGame) : t('pending_spin')}</p>
+        <p class="result-step"><strong>${t('label_method')}</strong> ${methodDisplay}</p>
+        ${selectedMethod ? `<p class="result-desc">${getMethodDescription(selectedMethod)}</p>` : ''}
         ${
           selectedMethod
             ? `<div class="encounter-tracker">
                 <div class="tracker-top">
-                  <span class="tracker-label">Encuentros: <strong id="live-encounters-num">${encounterCount}</strong></span>
+                  <span class="tracker-label">${t('encounters_label')} <strong id="live-encounters-num">${encounterCount}</strong></span>
                   <span id="live-encounters-prob" class="tracker-prob"></span>
                 </div>
                 <div class="tracker-controls">
-                  <button type="button" id="enc-minus" class="btn-enc" title="Restar 1">-1</button>
-                  <button type="button" id="enc-plus" class="btn-enc btn-enc-plus">+1 Encuentro (Espacio)</button>
-                  <button type="button" id="enc-reset" class="btn-enc" title="Reiniciar a 0">↺</button>
+                  <button type="button" id="enc-minus" class="btn-enc" title="-1">-1</button>
+                  <button type="button" id="enc-plus" class="btn-enc btn-enc-plus">${t('enc_plus_btn')}</button>
+                  <button type="button" id="enc-reset" class="btn-enc" title="0">↺</button>
                 </div>
               </div>`
             : ''
         }
         <div class="result-actions">
-          <button id="open-wiki-btn" class="btn-wiki">📊 Ficha, Stats y Rutas</button>
-          ${selectedMethod ? `<button id="register-capture-btn" class="btn-capture">⭐ ¡Capturado! Registrar</button>` : ''}
+          <button id="open-wiki-btn" class="btn-wiki">${t('btn_wiki')}</button>
+          ${selectedMethod ? `<button id="register-capture-btn" class="btn-capture">${t('btn_capture')}</button>` : ''}
         </div>
       </div>
     </div>
@@ -255,7 +321,7 @@ async function handleSpin() {
   if (stage === 'pokemon') {
     const eligible = getEligiblePokemon(allPokemon, ownedGames, filters, getCapturedIds());
     if (eligible.length === 0) {
-      alert('No hay Pokémon disponibles con los filtros y juegos actuales.');
+      alert(t('no_eligible'));
       return;
     }
 
@@ -268,19 +334,19 @@ async function handleSpin() {
 
     // Preparamos automáticamente la ruleta para la Tirada 2 (Juegos donde sale este Pokémon)
     const eligibleGames = getEligibleGamesForPokemon(selectedPokemon, gamesData.games, ownedGames);
-    const gameSlices = eligibleGames.map((g) => ({ label: g.name, data: g }));
+    const gameSlices = eligibleGames.map((g) => ({ label: getGameName(g), data: g }));
     wheel.setSlices(gameSlices);
 
     stage = 'game';
     updateStepper();
-    spinBtn.textContent = `🎮 Girar Ruleta de Juego (${eligibleGames.length} disponibles)`;
+    spinBtn.textContent = t('spin_game', { count: eligibleGames.length });
     spinBtn.disabled = false;
     return;
   }
 
   if (stage === 'game') {
     const eligibleGames = getEligibleGamesForPokemon(selectedPokemon, gamesData.games, ownedGames);
-    const { slices, winnerIndex } = buildWheelSample(eligibleGames, 16, (g) => g.name);
+    const { slices, winnerIndex } = buildWheelSample(eligibleGames, 16, (g) => getGameName(g));
     wheel.setSlices(slices);
     spinBtn.disabled = true;
 
@@ -293,12 +359,12 @@ async function handleSpin() {
       selectedGame,
       gamesData.methods
     );
-    const methodSlices = eligibleMethods.map((m) => ({ label: m.name, data: m }));
+    const methodSlices = eligibleMethods.map((m) => ({ label: getMethodName(m), data: m }));
     wheel.setSlices(methodSlices);
 
     stage = 'method';
     updateStepper();
-    spinBtn.textContent = `🎯 Girar Ruleta de Método (${eligibleMethods.length} disponibles)`;
+    spinBtn.textContent = t('spin_method', { count: eligibleMethods.length });
     spinBtn.disabled = false;
     return;
   }
@@ -309,7 +375,7 @@ async function handleSpin() {
       selectedGame,
       gamesData.methods
     );
-    const { slices, winnerIndex } = buildWheelSample(eligibleMethods, 16, (m) => m.name);
+    const { slices, winnerIndex } = buildWheelSample(eligibleMethods, 16, (m) => getMethodName(m));
     wheel.setSlices(slices);
     spinBtn.disabled = true;
 
@@ -320,7 +386,7 @@ async function handleSpin() {
 
     stage = 'done';
     updateStepper();
-    spinBtn.textContent = '🔄 Nueva Cacería';
+    spinBtn.textContent = t('spin_new');
     spinBtn.disabled = false;
   }
 }
@@ -336,7 +402,7 @@ function renderCollection() {
 
     const group = document.createElement('div');
     group.className = 'console-group';
-    group.innerHTML = `<h3>${consoleObj.name}</h3><div class="games-grid"></div>`;
+    group.innerHTML = `<h3>${getConsoleName(consoleObj)}</h3><div class="games-grid"></div>`;
 
     const grid = group.querySelector('.games-grid');
 
@@ -346,7 +412,7 @@ function renderCollection() {
       label.className = `game-chip ${isOwned ? 'selected' : ''}`;
       label.innerHTML = `
         <input type="checkbox" value="${game.id}" ${isOwned ? 'checked' : ''}>
-        <span>${game.name}</span>
+        <span>${getGameName(game)}</span>
       `;
 
       label.querySelector('input').addEventListener('change', (e) => {
@@ -408,7 +474,7 @@ async function loadData() {
     updateStepper();
     updatePoolCounter();
     renderResultCard();
-    document.getElementById('spin-btn').textContent = '🔄 Nueva Cacería';
+    document.getElementById('spin-btn').textContent = t('spin_new');
   } else {
     resetHunt();
   }
@@ -416,6 +482,8 @@ async function loadData() {
 
 // 7. Arranque de la app
 async function init() {
+  applyStaticTranslations();
+  setupLanguageSwitcher();
   setupTabs();
   setupFilters();
 

@@ -2,6 +2,7 @@ import { loadShinyDex, saveShinyDex, exportBackupJson, importBackupJson } from '
 import { getShinySpriteUrl } from './filters.js';
 import { calculateShinyValue } from './rarity.js';
 import { renderPokemonWiki } from './pokewiki.js';
+import { t, getGameName, getMethodName, getTierLabel } from './i18n.js';
 
 export class ShinyDexManager {
   constructor({ allPokemon, gamesData, onChange }) {
@@ -50,9 +51,9 @@ export class ShinyDexManager {
           this.captures = importBackupJson(text);
           this.render();
           if (this.onChange) this.onChange();
-          alert(`¡Copia importada con éxito! (${this.captures.length} shinies restaurados).`);
+          alert(t('import_ok', { count: this.captures.length }));
         } catch (err) {
-          alert(`Error al importar copia: ${err.message}`);
+          alert(t('import_err', { msg: err.message }));
         } finally {
           importInput.value = '';
         }
@@ -131,9 +132,10 @@ export class ShinyDexManager {
     methodIds.forEach((mId) => {
       const m = this.gamesData.methods[mId];
       if (!m) return;
+      const mName = getMethodName({ id: mId, ...m });
       const opt = document.createElement('option');
       opt.value = mId;
-      opt.textContent = m.name.includes('1/') ? m.name : `${m.name} (1/${m.odds})`;
+      opt.textContent = mName.includes('1/') ? mName : `${mName} (1/${m.odds})`;
       if (mId === preselectedMethodId) opt.selected = true;
       methodSelect.appendChild(opt);
     });
@@ -148,7 +150,8 @@ export class ShinyDexManager {
 
     const val = calculateShinyValue({ pokemon: this.activePokemon, method, gender, form });
     const preview = document.getElementById('modal-rarity-preview');
-    preview.innerHTML = `Valor estimado: <strong style="color:${val.tier.color}">${val.tier.label} (${val.points} pts)</strong>`;
+    const tierName = getTierLabel(val.tier.id, val.tier.label);
+    preview.innerHTML = `${t('modal_value_est')} <strong style="color:${val.tier.color}">${tierName} (${val.points} pts)</strong>`;
   }
 
   switchModalTab(tabName) {
@@ -188,7 +191,7 @@ export class ShinyDexManager {
     this.gamesData.games.forEach((g) => {
       const opt = document.createElement('option');
       opt.value = g.id;
-      opt.textContent = g.name;
+      opt.textContent = getGameName(g);
       if (g.id === gameId) opt.selected = true;
       gameSelect.appendChild(opt);
     });
@@ -208,21 +211,23 @@ export class ShinyDexManager {
     const box = document.getElementById('modal-existing');
     const mine = this.captures.filter((c) => c.pokemonId === this.activePokemon.id);
     if (mine.length === 0) {
-      box.innerHTML = '<p class="muted-small">Aún no tienes capturas registradas de esta especie.</p>';
+      box.innerHTML = `<p class="muted-small">${t('modal_no_captures')}</p>`;
       return;
     }
 
     const genderIcons = { male: '♂', female: '♀', unknown: '—' };
-    box.innerHTML = '<h4>Tus capturas registradas:</h4>';
+    box.innerHTML = `<h4>${t('modal_existing_title')}</h4>`;
 
     mine.forEach((c) => {
-      const gameName = this.gamesData.games.find((g) => g.id === c.gameId)?.name || c.gameId;
+      const gameObj = this.gamesData.games.find((g) => g.id === c.gameId);
+      const gameName = gameObj ? getGameName(gameObj) : c.gameId;
+      const tierName = getTierLabel(c.tier.id, c.tier.label);
       const row = document.createElement('div');
       row.className = 'capture-row';
       row.innerHTML = `
         <span>
-          <strong style="color:${c.tier.color}">[${c.tier.label} · ${c.points} pts]</strong>
-          ${c.form} (${genderIcons[c.gender] || '—'}) · ${gameName} · ${c.encounters} enc.
+          <strong style="color:${c.tier.color}">[${tierName} · ${c.points} pts]</strong>
+          ${c.form} (${genderIcons[c.gender] || '—'}) · ${gameName} · ${c.encounters} ${t('modal_enc_short')}
         </span>
         <button type="button" class="btn-delete" title="Eliminar">✕</button>
       `;
@@ -244,9 +249,9 @@ export class ShinyDexManager {
 
     // 1. Estadísticas superiores
     document.getElementById('shinydex-stats').innerHTML = `
-      <div class="stat-box"><span>Especies únicas</span><strong>${capturedIds.size} / ${totalAvailable}</strong></div>
-      <div class="stat-box"><span>Total shinies</span><strong>${this.captures.length}</strong></div>
-      <div class="stat-box"><span>Puntos ShinyDex</span><strong style="color:var(--accent)">${totalPoints} pts</strong></div>
+      <div class="stat-box"><span>${t('dex_stat_unique')}</span><strong>${capturedIds.size} / ${totalAvailable}</strong></div>
+      <div class="stat-box"><span>${t('dex_stat_total')}</span><strong>${this.captures.length}</strong></div>
+      <div class="stat-box"><span>${t('dex_stat_points')}</span><strong style="color:var(--accent)">${totalPoints} pts</strong></div>
     `;
 
     // 2. Filtros de búsqueda
@@ -268,7 +273,7 @@ export class ShinyDexManager {
     grid.innerHTML = '';
 
     if (filtered.length === 0) {
-      grid.innerHTML = '<p class="muted-small">No se encontraron Pokémon con ese filtro.</p>';
+      grid.innerHTML = `<p class="muted-small">${t('dex_empty')}</p>`;
       return;
     }
 
@@ -288,8 +293,8 @@ export class ShinyDexManager {
         <div class="dex-tags">
           ${!p.shinyAvailable ? '<span class="tag locked-tag">🔒 Lock</span>' : ''}
           ${p.hasGenderDiff ? '<span class="tag">♂/♀</span>' : ''}
-          ${p.forms?.length > 0 ? `<span class="tag">${p.forms.length} formas</span>` : ''}
-          ${bestCapture ? `<span class="tag" style="background:${bestCapture.tier.color};color:#0f172a">${bestCapture.tier.label} · ${bestCapture.points}</span>` : ''}
+          ${p.forms?.length > 0 ? `<span class="tag">${t('dex_forms_tag', { count: p.forms.length })}</span>` : ''}
+          ${bestCapture ? `<span class="tag" style="background:${bestCapture.tier.color};color:#0f172a">${getTierLabel(bestCapture.tier.id, bestCapture.tier.label)} · ${bestCapture.points}</span>` : ''}
         </div>
       `;
 
