@@ -1,8 +1,8 @@
 import { loadShinyDex, saveShinyDex, exportBackupJson, importBackupJson } from './storage.js';
 import { getShinySpriteUrl } from './filters.js';
 import { calculateShinyValue } from './rarity.js';
-import { renderPokemonWiki } from './pokewiki.js?v=13';
-import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=10';
+import { renderPokemonWiki } from './pokewiki.js?v=14';
+import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=14';
 
 export class ShinyDexManager {
   constructor({ allPokemon, gamesData, onChange }) {
@@ -67,6 +67,16 @@ export class ShinyDexManager {
 
     document.getElementById('modal-cancel').addEventListener('click', () => dialog.close());
     document.getElementById('modal-close-x').addEventListener('click', () => dialog.close());
+
+    // Botón de registro rápido en 1 clic dentro del modal
+    const quickBtn = document.getElementById('modal-quick-btn');
+    if (quickBtn) {
+      quickBtn.addEventListener('click', () => {
+        if (!this.activePokemon) return;
+        this.addQuickCapture(this.activePokemon);
+        this.renderExistingInModal();
+      });
+    }
 
     // Pestañas dentro del modal: Registrar Shiny vs Ficha & Rutas
     document.querySelectorAll('.modal-tab-btn').forEach((btn) => {
@@ -167,6 +177,53 @@ export class ShinyDexManager {
     }
   }
 
+  addQuickCapture(pokemon) {
+    const valuation = calculateShinyValue({
+      pokemon,
+      method: { odds: 512 },
+      gender: 'unknown',
+      form: 'Normal',
+    });
+
+    this.captures.unshift({
+      uid: crypto.randomUUID(),
+      pokemonId: pokemon.id,
+      quick: true,
+      form: 'Normal',
+      gender: 'unknown',
+      gameId: 'quick',
+      methodId: 'quick',
+      encounters: 1,
+      points: valuation.points,
+      tier: valuation.tier,
+      date: new Date().toLocaleDateString('es-ES'),
+    });
+
+    saveShinyDex(this.captures);
+    this.render();
+    if (this.onChange) this.onChange();
+  }
+
+  toggleQuickCapture(pokemon) {
+    const existing = this.captures.filter((c) => c.pokemonId === pokemon.id);
+    if (existing.length === 0) {
+      this.addQuickCapture(pokemon);
+      return;
+    }
+
+    // Si solo tiene un registro rápido, lo quitamos al instante en 1 clic
+    const quickOnly = existing.length === 1 && existing[0].quick;
+    if (quickOnly) {
+      this.captures = this.captures.filter((c) => c.uid !== existing[0].uid);
+      saveShinyDex(this.captures);
+      this.render();
+      if (this.onChange) this.onChange();
+    } else {
+      // Si tiene capturas detalladas, abrimos el modal para no borrarlas por accidente
+      this.openCaptureModal(pokemon, { initialTab: 'capture' });
+    }
+  }
+
   openCaptureModal(pokemon, { gameId = null, methodId = null, encounters = 1, initialTab = 'capture' } = {}) {
     this.activePokemon = pokemon;
     const dialog = document.getElementById('capture-modal');
@@ -199,6 +256,13 @@ export class ShinyDexManager {
     document.getElementById('modal-gender').value = 'unknown';
     document.getElementById('modal-encounters').value = Math.max(1, Number(encounters) || 1);
 
+    // Si viene desde la Ruleta (con juego/método preseleccionados), desplegamos el acordeón automáticamente;
+    // si viene desde la ShinyDex, lo dejamos plegado para una vista limpia y rápida
+    const accordion = document.getElementById('modal-details-accordion');
+    if (accordion) {
+      accordion.open = Boolean(gameId || methodId);
+    }
+
     this.populateMethodsForSelectedGame(methodId);
     this.updateRarityPreview();
     this.renderExistingInModal();
@@ -220,14 +284,17 @@ export class ShinyDexManager {
 
     mine.forEach((c) => {
       const gameObj = this.gamesData.games.find((g) => g.id === c.gameId);
-      const gameName = gameObj ? getGameName(gameObj) : c.gameId;
+      const gameName = c.gameId === 'quick' ? t('quick_log_label') : (gameObj ? getGameName(gameObj) : c.gameId);
       const tierName = getTierLabel(c.tier.id, c.tier.label);
+      const detailsText = c.gameId === 'quick'
+        ? t('quick_log_label')
+        : `${c.form} (${genderIcons[c.gender] || '—'}) · ${gameName} · ${c.encounters} ${t('modal_enc_short')}`;
       const row = document.createElement('div');
       row.className = 'capture-row';
       row.innerHTML = `
         <span>
           <strong style="color:${c.tier.color}">[${tierName} · ${c.points} pts]</strong>
-          ${c.form} (${genderIcons[c.gender] || '—'}) · ${gameName} · ${c.encounters} ${t('modal_enc_short')}
+          ${detailsText}
         </span>
         <button type="button" class="btn-delete" title="Eliminar">✕</button>
       `;
@@ -288,6 +355,11 @@ export class ShinyDexManager {
       card.className = `dex-card ${isCaptured ? 'captured' : ''} ${!p.shinyAvailable ? 'locked' : ''}`;
       card.innerHTML = `
         <span class="dex-num">#${p.id}</span>
+        ${
+          p.shinyAvailable
+            ? `<button type="button" class="dex-quick-check ${isCaptured ? 'is-checked' : ''}" title="${isCaptured ? t('quick_check_remove') : t('quick_check_add')}" aria-label="${t('quick_check_add')}">✓</button>`
+            : ''
+        }
         <img loading="lazy" decoding="async" src="${getShinySpriteUrl(p.id)}" alt="${p.name}">
         <h4>${p.name}</h4>
         <div class="dex-tags">
@@ -297,6 +369,14 @@ export class ShinyDexManager {
           ${bestCapture ? `<span class="tag" style="background:${bestCapture.tier.color};color:#0f172a">${getTierLabel(bestCapture.tier.id, bestCapture.tier.label)} · ${bestCapture.points}</span>` : ''}
         </div>
       `;
+
+      const quickCheckBtn = card.querySelector('.dex-quick-check');
+      if (quickCheckBtn) {
+        quickCheckBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.toggleQuickCapture(p);
+        });
+      }
 
       // Permitimos abrir incluso los Shiny Lock para consultar su Ficha / Stats / Rutas
       card.addEventListener('click', () =>

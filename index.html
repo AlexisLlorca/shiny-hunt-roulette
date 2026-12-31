@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Luckiest+Guy&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=9">
+    <link rel="stylesheet" href="css/styles.css?v=14">
 </head>
 
 <body>
@@ -180,41 +180,51 @@
         </div>
 
         <div id="modal-pane-capture" class="modal-pane active">
-            <form id="capture-form" method="dialog">
-                <div class="form-grid">
-                    <label>
-                        <span data-i18n="modal_form">Forma</span>
-                        <select id="modal-form"></select>
-                    </label>
-                    <label>
-                        <span data-i18n="modal_gender">Género</span>
-                        <select id="modal-gender">
-                            <option value="unknown" data-i18n="modal_gender_unknown">Sin especificar / Sin género</option>
-                            <option value="male" data-i18n="modal_gender_male">♂ Macho</option>
-                            <option value="female" data-i18n="modal_gender_female">♀ Hembra</option>
-                        </select>
-                    </label>
-                    <label>
-                        <span data-i18n="modal_game">Juego</span>
-                        <select id="modal-game"></select>
-                    </label>
-                    <label>
-                        <span data-i18n="modal_method">Método</span>
-                        <select id="modal-method"></select>
-                    </label>
-                    <label>
-                        <span data-i18n="modal_encounters">Encuentros / Intentos</span>
-                        <input type="number" id="modal-encounters" min="1" value="1">
-                    </label>
-                </div>
+            <div class="quick-capture-box">
+                <button type="button" id="modal-quick-btn" class="btn-quick-capture" data-i18n="quick_capture_btn">✓ Registro rápido (sin detalles)</button>
+            </div>
 
-                <div id="modal-existing" class="modal-existing"></div>
+            <details id="modal-details-accordion" class="details-accordion">
+                <summary data-i18n="details_toggle">⚙️ Personalizar detalles (Forma, Género, Juego, Método, Encuentros)</summary>
+                <form id="capture-form" method="dialog" class="details-form">
+                    <div class="form-grid">
+                        <label>
+                            <span data-i18n="modal_form">Forma</span>
+                            <select id="modal-form"></select>
+                        </label>
+                        <label>
+                            <span data-i18n="modal_gender">Género</span>
+                            <select id="modal-gender">
+                                <option value="unknown" data-i18n="modal_gender_unknown">Sin especificar / Sin género</option>
+                                <option value="male" data-i18n="modal_gender_male">♂ Macho</option>
+                                <option value="female" data-i18n="modal_gender_female">♀ Hembra</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span data-i18n="modal_game">Juego</span>
+                            <select id="modal-game"></select>
+                        </label>
+                        <label>
+                            <span data-i18n="modal_method">Método</span>
+                            <select id="modal-method"></select>
+                        </label>
+                        <label>
+                            <span data-i18n="modal_encounters">Encuentros / Intentos</span>
+                            <input type="number" id="modal-encounters" min="1" value="1">
+                        </label>
+                    </div>
 
-                <div class="modal-actions">
-                    <button type="button" id="modal-cancel" class="btn-secondary" data-i18n="modal_close">Cerrar</button>
-                    <button type="submit" class="btn-primary" data-i18n="modal_save">✨ Guardar en ShinyDex</button>
-                </div>
-            </form>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn-primary" data-i18n="modal_save">✨ Guardar en ShinyDex</button>
+                    </div>
+                </form>
+            </details>
+
+            <div id="modal-existing" class="modal-existing"></div>
+
+            <div class="modal-footer-close">
+                <button type="button" id="modal-cancel" class="btn-secondary" data-i18n="modal_close">Cerrar</button>
+            </div>
         </div>
 
         <div id="modal-pane-wiki" class="modal-pane">
@@ -223,7 +233,7 @@
         </div>
     </dialog>
 
-    <script type="module" src="js/app.js?v=13"></script>
+    <script type="module" src="js/app.js?v=14"></script>
 </body>
 
 </html>
