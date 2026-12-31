@@ -15,30 +15,54 @@ const SHINY_HAZARD_MOVES = new Set([
   'wood-hammer', 'head-smash', 'wild-charge', 'head-charge', 'wave-crash', 'chloroblast',
 ]);
 
+const VERSION_GROUP_ORDER = [
+  'legends-za',
+  'scarlet-violet',
+  'legends-arceus',
+  'brilliant-diamond-and-shining-pearl',
+  'sword-shield',
+  'lets-go-pikachu-lets-go-eevee',
+  'ultra-sun-ultra-moon',
+  'sun-moon',
+  'omega-ruby-alpha-sapphire',
+  'x-y',
+  'black-2-white-2',
+  'black-white',
+  'heartgold-soulsilver',
+  'platinum',
+  'diamond-pearl',
+  'firered-leafgreen',
+  'emerald',
+  'ruby-sapphire',
+  'crystal',
+  'gold-silver',
+  'yellow',
+  'red-blue',
+];
+
 const VERSION_GROUP_LABELS = {
-  'red-blue': 'Rojo / Azul',
-  yellow: 'Amarillo',
-  'gold-silver': 'Oro / Plata',
-  crystal: 'Cristal',
-  'ruby-sapphire': 'Rubí / Zafiro',
-  emerald: 'Esmeralda',
-  'firered-leafgreen': 'Rojo Fuego / Verde Hoja',
-  'diamond-pearl': 'Diamante / Perla',
-  platinum: 'Platino',
-  'heartgold-soulsilver': 'HeartGold / SoulSilver',
-  'black-white': 'Negro / Blanco',
-  'black-2-white-2': 'Negro 2 / Blanco 2',
-  'x-y': 'Pokémon X / Y',
-  'omega-ruby-alpha-sapphire': 'Rubí Omega / Zafiro Alfa',
-  'sun-moon': 'Sol / Luna',
-  'ultra-sun-ultra-moon': 'Ultrasol / Ultraluna',
-  'lets-go-pikachu-lets-go-eevee': "Let's Go, Pikachu! / Eevee!",
-  'sword-shield': 'Espada / Escudo',
-  'brilliant-diamond-and-shining-pearl': 'Diamante Brillante / Perla Reluciente',
-  'legends-arceus': 'Leyendas: Arceus',
-  'scarlet-violet': 'Escarlata / Púrpura',
-  'the-teal-mask': 'La Máscara Turquesa',
-  'the-indigo-disk': 'El Disco Índigo',
+  'red-blue': { es: 'Rojo / Azul', en: 'Red / Blue' },
+  yellow: { es: 'Amarillo', en: 'Yellow' },
+  'gold-silver': { es: 'Oro / Plata', en: 'Gold / Silver' },
+  crystal: { es: 'Cristal', en: 'Crystal' },
+  'ruby-sapphire': { es: 'Rubí / Zafiro', en: 'Ruby / Sapphire' },
+  emerald: { es: 'Esmeralda', en: 'Emerald' },
+  'firered-leafgreen': { es: 'Rojo Fuego / Verde Hoja', en: 'FireRed / LeafGreen' },
+  'diamond-pearl': { es: 'Diamante / Perla', en: 'Diamond / Pearl' },
+  platinum: { es: 'Platino', en: 'Platinum' },
+  'heartgold-soulsilver': { es: 'HeartGold / SoulSilver', en: 'HeartGold / SoulSilver' },
+  'black-white': { es: 'Negro / Blanco', en: 'Black / White' },
+  'black-2-white-2': { es: 'Negro 2 / Blanco 2', en: 'Black 2 / White 2' },
+  'x-y': { es: 'Pokémon X / Y', en: 'Pokémon X / Y' },
+  'omega-ruby-alpha-sapphire': { es: 'Rubí Omega / Zafiro Alfa', en: 'Omega Ruby / Alpha Sapphire' },
+  'sun-moon': { es: 'Sol / Luna', en: 'Sun / Moon' },
+  'ultra-sun-ultra-moon': { es: 'Ultrasol / Ultraluna', en: 'Ultra Sun / Ultra Moon' },
+  'lets-go-pikachu-lets-go-eevee': { es: "Let's Go, Pikachu! / Eevee!", en: "Let's Go, Pikachu! / Eevee!" },
+  'sword-shield': { es: 'Espada / Escudo', en: 'Sword / Shield' },
+  'brilliant-diamond-and-shining-pearl': { es: 'Diamante Brillante / Perla Reluciente', en: 'Brilliant Diamond / Shining Pearl' },
+  'legends-arceus': { es: 'Leyendas: Arceus', en: 'Legends: Arceus' },
+  'scarlet-violet': { es: 'Escarlata / Púrpura', en: 'Scarlet / Violet' },
+  'legends-za': { es: 'Leyendas: Z-A', en: 'Legends: Z-A' },
 };
 
 const DAMAGE_CLASS_LABELS = {
@@ -434,6 +458,7 @@ export async function fetchPokemonWikiData(pokemonId) {
 
     mEntry.version_group_details.forEach((vgd) => {
       const vg = vgd.version_group.name;
+      if (!VERSION_GROUP_LABELS[vg]) return; // Filtramos solo juegos de la saga principal (sin Red/Green JP ni Colosseum/XD)
       const learnMethod = vgd.move_learn_method.name;
       if (learnMethod !== 'level-up' && learnMethod !== 'machine') return;
 
@@ -502,7 +527,7 @@ export async function renderPokemonWiki(container, pokemon) {
     const data = await fetchPokemonWikiData(pokemon.id);
     const totalBst = data.stats.reduce((sum, s) => sum + s.value, 0);
     const versionKeys = Object.keys(data.encountersByVersion);
-    const moveGroupKeys = Object.keys(data.movesByGroup);
+    const moveGroupKeys = VERSION_GROUP_ORDER.filter((k) => data.movesByGroup[k]);
 
     const typesHtml = data.types
       .map((tp) => {
@@ -589,7 +614,7 @@ export async function renderPokemonWiki(container, pokemon) {
             moveGroupKeys.length > 0
               ? `<select id="wiki-move-group-select" class="wiki-select">
                   ${moveGroupKeys
-                    .map((k) => `<option value="${k}">${lang === 'en' ? formatSlug(k) : (VERSION_GROUP_LABELS[k] || formatSlug(k))}</option>`)
+                    .map((k) => `<option value="${k}">${VERSION_GROUP_LABELS[k]?.[lang] || formatSlug(k)}</option>`)
                     .join('')}
                  </select>`
               : ''
@@ -641,7 +666,7 @@ export async function renderPokemonWiki(container, pokemon) {
     }
 
     let activeMoveTab = 'levelUp';
-    moveGroupSelect.value = moveGroupKeys[moveGroupKeys.length - 1];
+    moveGroupSelect.value = moveGroupKeys[0]; // Más reciente primero (Z-A / Escarlata-Púrpura / Espada-Escudo...)
 
     const renderMoves = async () => {
       const group = data.movesByGroup[moveGroupSelect.value];
