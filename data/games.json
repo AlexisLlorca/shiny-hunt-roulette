@@ -1,0 +1,369 @@
+{
+  "consoles": [
+    { "id": "gbc", "name": "Game Boy Color" },
+    { "id": "gba", "name": "Game Boy Advance" },
+    { "id": "ds", "name": "Nintendo DS" },
+    { "id": "3ds", "name": "Nintendo 3DS" },
+    { "id": "switch", "name": "Nintendo Switch" },
+    { "id": "mobile", "name": "Móvil (iOS / Android)" }
+  ],
+  "methods": {
+    "random_8192": {
+      "name": "Encuentros Aleatorios (1/8192)",
+      "odds": 8192,
+      "appliesTo": ["wild"],
+      "description": "Full Odds clásico de 2.ª a 5.ª generación sin potenciadores."
+    },
+    "soft_reset_8192": {
+      "name": "Soft Reset / Run Away (1/8192)",
+      "odds": 8192,
+      "appliesTo": ["static"],
+      "description": "Guardar delante de un Pokémon fijo, inicial o legendario y reiniciar (1/8192)."
+    },
+    "odd_egg_breed": {
+      "name": "Crianza Gen 2 con Progenitor Shiny (1/64)",
+      "odds": 64,
+      "appliesTo": ["breedable"],
+      "description": "Crianza en 2.ª generación usando un progenitor shiny o Ditto shiny (hasta 1/64)."
+    },
+    "odd_egg_crystal": {
+      "name": "Huevo Extraño (Cristal)",
+      "odds": 7,
+      "appliesTo": ["static", "wild"],
+      "onlyPokemon": [172, 173, 174, 236, 238, 239, 240],
+      "description": "El Huevo Extraño de la Guardería en Pokémon Cristal (~14% de probabilidad shiny)."
+    },
+    "headbutt_trees": {
+      "name": "Golpe Cabeza en Árboles (1/8192)",
+      "odds": 8192,
+      "appliesTo": ["wild"],
+      "onlyPokemon": [10, 11, 12, 13, 14, 15, 21, 22, 23, 48, 102, 163, 164, 165, 167, 190, 204, 214, 265, 273, 276, 285, 287, 396, 412, 415, 420],
+      "description": "Usar Golpe Cabeza en árboles de Johto/Kanto para encuentros exclusivos."
+    },
+    "safari_zone_8192": {
+      "name": "Zona Safari / Gran Pantano (1/8192)",
+      "odds": 8192,
+      "appliesTo": ["wild"],
+      "onlyPokemon": [29, 30, 32, 33, 43, 44, 46, 47, 48, 49, 54, 60, 61, 84, 102, 111, 112, 113, 114, 115, 118, 123, 127, 128, 129, 147, 148, 163, 177, 183, 194, 195, 202, 203, 204, 214, 231, 246, 285, 315, 318, 357, 399, 400, 451, 452, 453, 454, 455],
+      "description": "Cacería clásica de alto riesgo en la Zona Safari (pueden huir)."
+    },
+    "fossil_gift_8192": {
+      "name": "Fósiles / Regalos / Casino (1/8192)",
+      "odds": 8192,
+      "appliesTo": ["static", "wild"],
+      "onlyPokemon": [1, 4, 7, 35, 63, 106, 107, 123, 127, 129, 131, 133, 137, 138, 140, 142, 147, 152, 155, 158, 175, 236, 252, 255, 258, 345, 347, 351, 360, 374, 387, 390, 393, 408, 410, 440, 447, 495, 498, 501, 511, 513, 515, 564, 566, 570],
+      "description": "Soft Reset al revivir fósiles o reclamar Pokémon de regalo o del Casino."
+    },
+    "pokeradar_dppt": {
+      "name": "Poké Radar Gen 4 (Cadena 40)",
+      "odds": 200,
+      "appliesTo": ["wild"],
+      "description": "Encadenar 40 encuentros seguidos en hierba alta con el Poké Radar (1/200)."
+    },
+    "masuda_gen4": {
+      "name": "Método Masuda Gen 4 (1/1638)",
+      "odds": 1638,
+      "appliesTo": ["breedable"],
+      "description": "Crianza con progenitores de distinto idioma en 4.ª generación (1/1638)."
+    },
+    "honey_trees": {
+      "name": "Árboles de Miel (1/8192)",
+      "odds": 8192,
+      "appliesTo": ["wild"],
+      "onlyPokemon": [190, 198, 200, 214, 265, 266, 268, 412, 415, 420, 446],
+      "description": "Untar Miel en árboles de Sinnoh y hacer Soft Reset al encuentro tras 6 horas."
+    },
+    "double_grass": {
+      "name": "Hierba Oscura — Encuentros Dobles (1/8192)",
+      "odds": 8192,
+      "appliesTo": ["wild"],
+      "description": "Encuentros de 2 Pokémon a la vez en hierba oscura de Teselia (duplica velocidad)."
+    },
+    "phenomena_gen5": {
+      "name": "Fenómenos (Hierba agitada / Polvo)",
+      "odds": 8192,
+      "appliesTo": ["wild"],
+      "description": "Encuentros en hierba agitada, nubes de polvo, burbujas o sombras en Teselia."
+    },
+    "masuda_gen5": {
+      "name": "Método Masuda Gen 5 (1/1365)",
+      "odds": 1365,
+      "appliesTo": ["breedable"],
+      "description": "Crianza con progenitores de distinto idioma en 5.ª gen (1/1024 con Amuleto en N2/B2)."
+    },
+    "shiny_charm_gen5": {
+      "name": "Encuentros con Amuleto Iris (1/2731)",
+      "odds": 2731,
+      "appliesTo": ["wild", "static"],
+      "description": "Cacería salvaje o Soft Reset con el Amuleto Iris en Negro 2 / Blanco 2."
+    },
+    "random_4096": {
+      "name": "Encuentros Aleatorios (1/4096)",
+      "odds": 4096,
+      "appliesTo": ["wild"],
+      "description": "Full Odds estándar desde 6.ª generación (1/1365 con Amuleto Iris)."
+    },
+    "soft_reset_4096": {
+      "name": "Soft Reset (1/4096)",
+      "odds": 4096,
+      "appliesTo": ["static"],
+      "description": "Reiniciar delante de un encuentro fijo, ultraente o legendario."
+    },
+    "fossil_gift_4096": {
+      "name": "Fósiles / Regalos (1/4096)",
+      "odds": 4096,
+      "appliesTo": ["static", "wild"],
+      "onlyPokemon": [1, 4, 7, 106, 107, 129, 131, 133, 137, 138, 140, 142, 252, 255, 258, 345, 347, 351, 360, 374, 387, 390, 393, 408, 410, 447, 564, 566, 650, 653, 656, 696, 698, 722, 725, 728, 772, 803, 810, 813, 816, 880, 881, 882, 883],
+      "description": "Revivir fósiles o recibir Pokémon de regalo (no siempre afectado por Amuleto)."
+    },
+    "masuda": {
+      "name": "Método Masuda (1/683)",
+      "odds": 683,
+      "appliesTo": ["breedable"],
+      "description": "Crianza con dos Pokémon de distinto idioma (1/512 con Amuleto Iris)."
+    },
+    "horde": {
+      "name": "Encuentros de Horda (5x)",
+      "odds": 819,
+      "appliesTo": ["wild"],
+      "description": "5 Pokémon por encuentro con Dulce Aroma (~1/819 efectivo, ~1/273 con Amuleto)."
+    },
+    "chain_fishing": {
+      "name": "Cadena de Pesca (1/100)",
+      "odds": 100,
+      "appliesTo": ["wild"],
+      "onlyPokemon": [60, 61, 62, 72, 73, 90, 98, 116, 117, 118, 119, 120, 129, 130, 147, 148, 170, 171, 211, 222, 223, 224, 318, 319, 320, 321, 339, 340, 341, 342, 349, 366, 369, 370, 550, 594, 690, 691, 692, 693],
+      "description": "Encadenar 20+ capturas seguidas pescando sin moverte ni fallar."
+    },
+    "friend_safari": {
+      "name": "Safari Amistad (1/512)",
+      "odds": 512,
+      "appliesTo": ["wild"],
+      "description": "Encuentros en el Safari Amistad de X/Y con probabilidad fija 1/512."
+    },
+    "pokeradar_xy": {
+      "name": "Poké Radar X/Y (Cadena 40)",
+      "odds": 200,
+      "appliesTo": ["wild"],
+      "description": "Encadenar 40 encuentros en hierba alta con el Poké Radar en Kalos (1/200)."
+    },
+    "dexnav": {
+      "name": "DexNav (RO/ZA)",
+      "odds": 512,
+      "appliesTo": ["wild"],
+      "description": "Búsqueda dirigida con DexNav en Hoenn (sube con el nivel de búsqueda hasta ~1/173)."
+    },
+    "sos_chain": {
+      "name": "Cadena S.O.S. (1/315)",
+      "odds": 315,
+      "appliesTo": ["wild"],
+      "description": "Encadenar 31+ llamadas de auxilio con Nerviosfera (1/273 con Amuleto Iris)."
+    },
+    "island_scan": {
+      "name": "Escáner Insular (1/4096)",
+      "odds": 4096,
+      "appliesTo": ["wild"],
+      "description": "Cazar los Pokémon diarios del Escáner QR en Alola (1/1365 con Amuleto)."
+    },
+    "ultra_wormhole": {
+      "name": "Ultraumbral (hasta 36%)",
+      "odds": 10,
+      "appliesTo": ["wild"],
+      "onlyPokemon": [195, 219, 272, 274, 277, 308, 326, 334, 419, 450, 452, 460, 469, 531, 558, 561, 581, 618, 689, 695],
+      "description": "Viajar lejos en el minijuego del Ultraumbral en US/UM (hasta 36% en no legendarios)."
+    },
+    "poke_pelago": {
+      "name": "Poké Resort (1/4096)",
+      "odds": 4096,
+      "appliesTo": ["wild"],
+      "description": "Visitas diarias de Pokémon salvajes en el Cayo Recreo de Alola."
+    },
+    "catch_combo": {
+      "name": "Combo de Captura 31+ (1/341)",
+      "odds": 341,
+      "appliesTo": ["wild"],
+      "description": "Capturar 31+ seguidos de la misma especie (1/273 con Amuleto Iris y Colonia)."
+    },
+    "lure_overworld": {
+      "name": "Colonia en Overworld (1/2048)",
+      "odds": 2048,
+      "appliesTo": ["wild"],
+      "description": "Encuentros visibles en el mapa usando Colonia sin cadena (1/1024 con Amuleto)."
+    },
+    "ko_method_swsh": {
+      "name": "Método K.O. / Pokémon Brillantes (500+)",
+      "odds": 512,
+      "appliesTo": ["wild"],
+      "description": "Derrotar 500 de la misma especie aumenta la probabilidad en auras brillantes (1/512 con Amuleto)."
+    },
+    "dynamax_adventures": {
+      "name": "Aventura Dinamax (1/300)",
+      "odds": 300,
+      "appliesTo": ["wild", "static", "dynamax"],
+      "excludePokemon": [377, 378, 379, 486, 638, 639, 640, 894, 895],
+      "description": "Rutas en las Nieves de la Corona (1/100 con Amuleto Iris, ideal para legendarios)."
+    },
+    "soft_reset_swsh": {
+      "name": "Soft Reset — Ruinas / Estatuas (1/4096)",
+      "odds": 4096,
+      "appliesTo": ["static"],
+      "onlyPokemon": [377, 378, 379, 486, 638, 639, 640, 894, 895],
+      "description": "Soft Reset / Run Away en los templos de los Regis y Espadachines Místicos (no aplica Amuleto a Regis)."
+    },
+    "curry_camp": {
+      "name": "Campamento / Curry (1/4096)",
+      "odds": 4096,
+      "appliesTo": ["wild"],
+      "description": "Cocinar curry en el Campamento Pokémon para atraer Pokémon salvajes con emblema."
+    },
+    "pokeradar_bdsp": {
+      "name": "Poké Radar BDSP (Cadena 40 — 1/99)",
+      "odds": 99,
+      "appliesTo": ["wild"],
+      "description": "Encadenar 40 encuentros con el Poké Radar en Diamante Brillante / Perla Reluciente."
+    },
+    "grand_underground": {
+      "name": "Grutas del Subsuelo + Diglett 40/40",
+      "odds": 2048,
+      "appliesTo": ["wild"],
+      "description": "Cazar en las guaridas del Subsuelo tras llenar la barra de 40 Diglett (1/2048)."
+    },
+    "pla_research": {
+      "name": "Pokédex Nivel 10 / Perfeccionada (Hisui)",
+      "odds": 1024,
+      "appliesTo": ["wild"],
+      "description": "Completar o perfeccionar la entrada de la Pokédex en Hisui (hasta 1/585 con Amuleto)."
+    },
+    "pla_outbreak": {
+      "name": "Aparición Masiva (Hisui — 1/158)",
+      "odds": 158,
+      "appliesTo": ["wild"],
+      "description": "Apariciones masivas estándar en Leyendas: Arceus (hasta 1/128 perfeccionada + Amuleto)."
+    },
+    "pla_mmo": {
+      "name": "Aparición Supermasiva / MMO (Hisui)",
+      "odds": 315,
+      "appliesTo": ["wild"],
+      "description": "Tormentas de apariciones supermasivas con múltiples hordas y Alfas (hasta 1/216)."
+    },
+    "pla_distortion": {
+      "name": "Distorsión Espaciotemporal (Hisui)",
+      "odds": 2048,
+      "appliesTo": ["wild"],
+      "onlyPokemon": [81, 82, 133, 134, 135, 136, 137, 155, 196, 197, 212, 215, 233, 408, 409, 410, 411, 461, 462, 470, 471, 474, 501, 700, 722],
+      "description": "Cazar Pokémon exclusivos de las Distorsiones Espaciotemporales en Hisui."
+    },
+    "outbreak_sv": {
+      "name": "Brote Masivo 60+ (sin Bocadillo)",
+      "odds": 1365,
+      "appliesTo": ["wild"],
+      "description": "Derrotar 60 Pokémon en un brote masivo de Paldea (1/819 con Amuleto Iris)."
+    },
+    "sandwich": {
+      "name": "Bocadillo Poder Variocolor Nv. 3",
+      "odds": 1024,
+      "appliesTo": ["wild"],
+      "description": "Encuentros aislados por tipo con bocadillo de especias ocultas (1/683 con Amuleto)."
+    },
+    "outbreak_sandwich": {
+      "name": "Brote Masivo 60+ + Bocadillo Nv. 3",
+      "odds": 512,
+      "appliesTo": ["wild"],
+      "description": "Derrotar 60 en un brote masivo + Poder Variocolor Nv. 3 (1/512 con Amuleto Iris)."
+    },
+    "tera_raids_sv": {
+      "name": "Teraincursiones (1/4103)",
+      "odds": 4103,
+      "appliesTo": ["wild", "static"],
+      "description": "Incursiones de Teracristal en Paldea (probabilidad fija 1/4103, no afecta Amuleto)."
+    },
+    "za_overworld": {
+      "name": "Zonas Salvajes / Viaje Rápido (Luminalia — 1/4096)",
+      "odds": 4096,
+      "appliesTo": ["wild"],
+      "description": "Reinicio rápido de apariciones en Ciudad Luminalia (1/1024 con Amuleto Iris)."
+    },
+    "za_hyperspace_donut": {
+      "name": "Portales Hiperespacio + Donut Variocolor (Megadimensión)",
+      "odds": 512,
+      "appliesTo": ["wild"],
+      "description": "Portales de la Megadimensión con Donuts de Ansha (Poder Variocolor) y método S.A.D."
+    },
+    "za_legendary_scan": {
+      "name": "Escaneo Especial 5★ — Hiperespacio (Megadimensión)",
+      "odds": 1024,
+      "appliesTo": ["static"],
+      "onlyPokemon": [380, 381, 638, 639, 640],
+      "description": "Portales legendarios 5★ tras la Misión 188 (Latias, Latios y Espadachines Místicos)."
+    },
+    "go_wild": {
+      "name": "Salvaje (Pokémon GO — 1/512)",
+      "odds": 512,
+      "appliesTo": ["wild"],
+      "description": "Encuentros salvajes estándar en el mapa de Pokémon GO."
+    },
+    "go_permaboost": {
+      "name": "Permaboost / Huevos / Investigación (1/64)",
+      "odds": 64,
+      "appliesTo": ["wild", "breedable"],
+      "description": "Especies con ratio permanentemente mejorado, eclosiones o tareas de investigación."
+    },
+    "go_comm_day": {
+      "name": "Día de la Comunidad / Evento (1/25)",
+      "odds": 25,
+      "appliesTo": ["wild"],
+      "description": "Eventos especiales de Pokémon GO con probabilidad aumentada 1/25."
+    },
+    "go_raid": {
+      "name": "Incursión Legendaria (Pokémon GO — 1/20)",
+      "odds": 20,
+      "appliesTo": ["static", "raid"],
+      "description": "Incursiones de 5 estrellas con probabilidad aumentada 1/20."
+    }
+  },
+  "games": [
+    { "id": "gold", "name": "Pokémon Oro", "console": "gbc", "gen": 2, "baseOdds": 8192, "pokedex": ["original-johto"], "methods": ["random_8192", "soft_reset_8192", "odd_egg_breed", "headbutt_trees"] },
+    { "id": "silver", "name": "Pokémon Plata", "console": "gbc", "gen": 2, "baseOdds": 8192, "pokedex": ["original-johto"], "methods": ["random_8192", "soft_reset_8192", "odd_egg_breed", "headbutt_trees"] },
+    { "id": "crystal", "name": "Pokémon Cristal", "console": "gbc", "gen": 2, "baseOdds": 8192, "pokedex": ["original-johto"], "methods": ["random_8192", "soft_reset_8192", "odd_egg_breed", "odd_egg_crystal", "headbutt_trees"] },
+
+    { "id": "ruby", "name": "Pokémon Rubí", "console": "gba", "gen": 3, "baseOdds": 8192, "pokedex": ["hoenn"], "methods": ["random_8192", "soft_reset_8192", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "sapphire", "name": "Pokémon Zafiro", "console": "gba", "gen": 3, "baseOdds": 8192, "pokedex": ["hoenn"], "methods": ["random_8192", "soft_reset_8192", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "emerald", "name": "Pokémon Esmeralda", "console": "gba", "gen": 3, "baseOdds": 8192, "pokedex": ["hoenn"], "methods": ["random_8192", "soft_reset_8192", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "fr", "name": "Pokémon Rojo Fuego", "console": "gba", "gen": 3, "baseOdds": 8192, "pokedex": ["kanto"], "methods": ["random_8192", "soft_reset_8192", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "lg", "name": "Pokémon Verde Hoja", "console": "gba", "gen": 3, "baseOdds": 8192, "pokedex": ["kanto"], "methods": ["random_8192", "soft_reset_8192", "safari_zone_8192", "fossil_gift_8192"] },
+
+    { "id": "diamond", "name": "Pokémon Diamante", "console": "ds", "gen": 4, "baseOdds": 8192, "pokedex": ["original-sinnoh"], "methods": ["random_8192", "soft_reset_8192", "pokeradar_dppt", "masuda_gen4", "honey_trees", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "pearl", "name": "Pokémon Perla", "console": "ds", "gen": 4, "baseOdds": 8192, "pokedex": ["original-sinnoh"], "methods": ["random_8192", "soft_reset_8192", "pokeradar_dppt", "masuda_gen4", "honey_trees", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "platinum", "name": "Pokémon Platino", "console": "ds", "gen": 4, "baseOdds": 8192, "pokedex": ["extended-sinnoh"], "methods": ["random_8192", "soft_reset_8192", "pokeradar_dppt", "masuda_gen4", "honey_trees", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "hg", "name": "Pokémon Oro HeartGold", "console": "ds", "gen": 4, "baseOdds": 8192, "pokedex": ["updated-johto"], "methods": ["random_8192", "soft_reset_8192", "masuda_gen4", "headbutt_trees", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "ss", "name": "Pokémon Plata SoulSilver", "console": "ds", "gen": 4, "baseOdds": 8192, "pokedex": ["updated-johto"], "methods": ["random_8192", "soft_reset_8192", "masuda_gen4", "headbutt_trees", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "black", "name": "Pokémon Negro", "console": "ds", "gen": 5, "baseOdds": 8192, "pokedex": ["original-unova"], "methods": ["random_8192", "soft_reset_8192", "double_grass", "phenomena_gen5", "masuda_gen5", "fossil_gift_8192"] },
+    { "id": "white", "name": "Pokémon Blanco", "console": "ds", "gen": 5, "baseOdds": 8192, "pokedex": ["original-unova"], "methods": ["random_8192", "soft_reset_8192", "double_grass", "phenomena_gen5", "masuda_gen5", "fossil_gift_8192"] },
+    { "id": "black2", "name": "Pokémon Negro 2", "console": "ds", "gen": 5, "baseOdds": 8192, "pokedex": ["updated-unova"], "methods": ["random_8192", "soft_reset_8192", "double_grass", "phenomena_gen5", "masuda_gen5", "shiny_charm_gen5", "fossil_gift_8192"] },
+    { "id": "white2", "name": "Pokémon Blanco 2", "console": "ds", "gen": 5, "baseOdds": 8192, "pokedex": ["updated-unova"], "methods": ["random_8192", "soft_reset_8192", "double_grass", "phenomena_gen5", "masuda_gen5", "shiny_charm_gen5", "fossil_gift_8192"] },
+
+    { "id": "x", "name": "Pokémon X", "console": "3ds", "gen": 6, "baseOdds": 4096, "pokedex": ["kalos-central", "kalos-coastal", "kalos-mountain"], "methods": ["random_4096", "masuda", "horde", "chain_fishing", "friend_safari", "pokeradar_xy", "fossil_gift_4096"] },
+    { "id": "y", "name": "Pokémon Y", "console": "3ds", "gen": 6, "baseOdds": 4096, "pokedex": ["kalos-central", "kalos-coastal", "kalos-mountain"], "methods": ["random_4096", "masuda", "horde", "chain_fishing", "friend_safari", "pokeradar_xy", "fossil_gift_4096"] },
+    { "id": "or", "name": "Pokémon Rubí Omega", "console": "3ds", "gen": 6, "baseOdds": 4096, "pokedex": ["updated-hoenn"], "methods": ["random_4096", "soft_reset_4096", "masuda", "horde", "chain_fishing", "dexnav", "fossil_gift_4096"] },
+    { "id": "as", "name": "Pokémon Zafiro Alfa", "console": "3ds", "gen": 6, "baseOdds": 4096, "pokedex": ["updated-hoenn"], "methods": ["random_4096", "soft_reset_4096", "masuda", "horde", "chain_fishing", "dexnav", "fossil_gift_4096"] },
+    { "id": "sun", "name": "Pokémon Sol", "console": "3ds", "gen": 7, "baseOdds": 4096, "pokedex": ["original-alola"], "methods": ["random_4096", "soft_reset_4096", "masuda", "sos_chain", "island_scan", "poke_pelago", "fossil_gift_4096"] },
+    { "id": "moon", "name": "Pokémon Luna", "console": "3ds", "gen": 7, "baseOdds": 4096, "pokedex": ["original-alola"], "methods": ["random_4096", "soft_reset_4096", "masuda", "sos_chain", "island_scan", "poke_pelago", "fossil_gift_4096"] },
+    { "id": "us", "name": "Pokémon Ultrasol", "console": "3ds", "gen": 7, "baseOdds": 4096, "pokedex": ["updated-alola"], "methods": ["random_4096", "soft_reset_4096", "masuda", "sos_chain", "island_scan", "ultra_wormhole", "poke_pelago", "fossil_gift_4096"] },
+    { "id": "um", "name": "Pokémon Ultraluna", "console": "3ds", "gen": 7, "baseOdds": 4096, "pokedex": ["updated-alola"], "methods": ["random_4096", "soft_reset_4096", "masuda", "sos_chain", "island_scan", "ultra_wormhole", "poke_pelago", "fossil_gift_4096"] },
+
+    { "id": "lgp", "name": "Let's Go, Pikachu!", "console": "switch", "gen": 7, "baseOdds": 4096, "pokedex": ["letsgo-kanto"], "methods": ["random_4096", "soft_reset_4096", "catch_combo", "lure_overworld", "fossil_gift_4096"] },
+    { "id": "lge", "name": "Let's Go, Eevee!", "console": "switch", "gen": 7, "baseOdds": 4096, "pokedex": ["letsgo-kanto"], "methods": ["random_4096", "soft_reset_4096", "catch_combo", "lure_overworld", "fossil_gift_4096"] },
+    { "id": "fr_switch", "name": "Rojo Fuego (Switch)", "console": "switch", "gen": 3, "baseOdds": 8192, "pokedex": ["kanto"], "methods": ["random_8192", "soft_reset_8192", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "lg_switch", "name": "Verde Hoja (Switch)", "console": "switch", "gen": 3, "baseOdds": 8192, "pokedex": ["kanto"], "methods": ["random_8192", "soft_reset_8192", "safari_zone_8192", "fossil_gift_8192"] },
+    { "id": "sword", "name": "Pokémon Espada", "console": "switch", "gen": 8, "baseOdds": 4096, "pokedex": ["galar", "isle-of-armor", "crown-tundra"], "methods": ["random_4096", "soft_reset_swsh", "masuda", "ko_method_swsh", "dynamax_adventures", "curry_camp", "fossil_gift_4096"] },
+    { "id": "shield", "name": "Pokémon Escudo", "console": "switch", "gen": 8, "baseOdds": 4096, "pokedex": ["galar", "isle-of-armor", "crown-tundra"], "methods": ["random_4096", "soft_reset_swsh", "masuda", "ko_method_swsh", "dynamax_adventures", "curry_camp", "fossil_gift_4096"] },
+    { "id": "bd", "name": "Diamante Brillante", "console": "switch", "gen": 8, "baseOdds": 4096, "pokedex": ["original-sinnoh"], "methods": ["random_4096", "soft_reset_4096", "masuda", "pokeradar_bdsp", "grand_underground", "fossil_gift_4096"] },
+    { "id": "sp", "name": "Perla Reluciente", "console": "switch", "gen": 8, "baseOdds": 4096, "pokedex": ["original-sinnoh"], "methods": ["random_4096", "soft_reset_4096", "masuda", "pokeradar_bdsp", "grand_underground", "fossil_gift_4096"] },
+    { "id": "pla", "name": "Leyendas Pokémon: Arceus", "console": "switch", "gen": 8, "baseOdds": 4096, "pokedex": ["hisui"], "methods": ["random_4096", "pla_research", "pla_outbreak", "pla_mmo", "pla_distortion"] },
+    { "id": "scarlet", "name": "Pokémon Escarlata", "console": "switch", "gen": 9, "baseOdds": 4096, "pokedex": ["paldea", "kitakami", "blueberry"], "methods": ["random_4096", "masuda", "outbreak_sv", "sandwich", "outbreak_sandwich", "tera_raids_sv"] },
+    { "id": "violet", "name": "Pokémon Púrpura", "console": "switch", "gen": 9, "baseOdds": 4096, "pokedex": ["paldea", "kitakami", "blueberry"], "methods": ["random_4096", "masuda", "outbreak_sv", "sandwich", "outbreak_sandwich", "tera_raids_sv"] },
+    { "id": "plza", "name": "Leyendas Pokémon: Z-A (+ Megadimensión)", "console": "switch", "gen": 9, "baseOdds": 4096, "pokedex": ["lumiose-city", "hyperspace"], "methods": ["za_overworld", "za_hyperspace_donut", "za_legendary_scan"] },
+
+    { "id": "go", "name": "Pokémon GO", "console": "mobile", "gen": 9, "baseOdds": 512, "pokedex": ["national"], "methods": ["go_wild", "go_permaboost", "go_comm_day", "go_raid"] }
+  ]
+}
