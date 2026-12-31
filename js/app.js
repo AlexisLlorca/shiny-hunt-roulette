@@ -437,8 +437,8 @@ function renderCollection() {
 // 6. Cargar los dos JSON e inicializar ShinyDex + Ruleta
 async function loadData() {
   const [pokemonRes, gamesRes] = await Promise.all([
-    fetch('data/pokemon.json'),
-    fetch('data/games.json'),
+    fetch('data/pokemon.json?v=18'),
+    fetch('data/games.json?v=18'),
   ]);
 
   allPokemon = await pokemonRes.json();
