@@ -1,8 +1,8 @@
 import { loadShinyDex, saveShinyDex, exportBackupJson, importBackupJson } from './storage.js';
 import { getShinySpriteUrl } from './filters.js';
 import { calculateShinyValue } from './rarity.js';
-import { renderPokemonWiki } from './pokewiki.js';
-import { t, getGameName, getMethodName, getTierLabel } from './i18n.js';
+import { renderPokemonWiki } from './pokewiki.js?v=10';
+import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=10';
 
 export class ShinyDexManager {
   constructor({ allPokemon, gamesData, onChange }) {

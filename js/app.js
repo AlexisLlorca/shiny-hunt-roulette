@@ -12,7 +12,7 @@ import {
   getShinySpriteUrl,
 } from './filters.js';
 import { RouletteWheel, buildWheelSample } from './wheel.js';
-import { ShinyDexManager } from './shinydex.js';
+import { ShinyDexManager } from './shinydex.js?v=10';
 import {
   getLang,
   setLang,
@@ -21,7 +21,7 @@ import {
   getGameName,
   getMethodName,
   getMethodDescription,
-} from './i18n.js';
+} from './i18n.js?v=10';
 
 // Estado global de la aplicación
 let allPokemon = [];
