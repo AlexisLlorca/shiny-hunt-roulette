@@ -24,6 +24,8 @@ export class ShinyDexManager {
     this.captures = loadShinyDex();
     this.variantOptions = loadVariantOptions();
     this.activePokemon = null;
+    this.activeForm = 'Normal';
+    this.activeGender = 'unknown';
 
     this.setupControls();
     this.setupModal();
@@ -102,9 +104,7 @@ export class ShinyDexManager {
       btn.addEventListener('click', () => this.switchModalTab(btn.dataset.modalTab));
     });
 
-    ['modal-form', 'modal-gender', 'modal-method'].forEach((id) => {
-      document.getElementById(id).addEventListener('change', () => this.updateRarityPreview());
-    });
+    document.getElementById('modal-method').addEventListener('change', () => this.updateRarityPreview());
 
     document.getElementById('modal-game').addEventListener('change', () => {
       this.populateMethodsForSelectedGame();
@@ -115,8 +115,8 @@ export class ShinyDexManager {
       e.preventDefault();
       if (!this.activePokemon) return;
 
-      const formVal = document.getElementById('modal-form').value;
-      const gender = document.getElementById('modal-gender').value;
+      const formVal = this.activeForm || 'Normal';
+      const gender = this.activeGender || 'unknown';
       const gameId = document.getElementById('modal-game').value;
       const methodId = document.getElementById('modal-method').value;
       const encounters = Math.max(1, Number(document.getElementById('modal-encounters').value) || 1);
@@ -170,8 +170,8 @@ export class ShinyDexManager {
 
   updateRarityPreview() {
     if (!this.activePokemon) return;
-    const form = document.getElementById('modal-form').value;
-    const gender = document.getElementById('modal-gender').value;
+    const form = this.activeForm || 'Normal';
+    const gender = this.activeGender || 'unknown';
     const methodId = document.getElementById('modal-method').value;
     const method = this.gamesData.methods[methodId];
 
@@ -267,6 +267,8 @@ export class ShinyDexManager {
     { gameId = null, methodId = null, encounters = 1, form = null, gender = 'unknown', spriteUrl = null, initialTab = 'capture' } = {}
   ) {
     this.activePokemon = pokemon;
+    this.activeForm = form || 'Normal';
+    this.activeGender = gender || 'unknown';
     const dialog = document.getElementById('capture-modal');
 
     const modalSprite = document.getElementById('modal-sprite');
@@ -275,19 +277,11 @@ export class ShinyDexManager {
       modalSprite.onerror = null;
       modalSprite.src = getShinySpriteUrl(pokemon.id);
     };
-    document.getElementById('modal-title').textContent = `#${pokemon.id} ${pokemon.name} ✨`;
 
-    const formSelect = document.getElementById('modal-form');
-    formSelect.innerHTML = '';
-    const forms = pokemon.forms && pokemon.forms.length > 0 ? [...pokemon.forms] : ['Normal'];
-    if (form && !forms.includes(form)) forms.push(form);
-    forms.forEach((f) => {
-      const opt = document.createElement('option');
-      opt.value = f;
-      opt.textContent = f;
-      if (form && f === form) opt.selected = true;
-      formSelect.appendChild(opt);
-    });
+    const variantTag = this.activeGender === 'female'
+      ? ` (${t('variant_female')})`
+      : (this.activeForm !== 'Normal' ? ` (${this.activeForm === 'Gigamax' ? t('variant_gmax') : this.activeForm})` : '');
+    document.getElementById('modal-title').textContent = `#${pokemon.id} ${pokemon.name}${variantTag} ✨`;
 
     const gameSelect = document.getElementById('modal-game');
     gameSelect.innerHTML = '';
@@ -299,7 +293,6 @@ export class ShinyDexManager {
       gameSelect.appendChild(opt);
     });
 
-    document.getElementById('modal-gender').value = gender || 'unknown';
     document.getElementById('modal-encounters').value = Math.max(1, Number(encounters) || 1);
 
     this.populateMethodsForSelectedGame(methodId);
