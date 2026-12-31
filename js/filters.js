@@ -52,7 +52,15 @@ export function getEligibleMethodsForPokemonInGame(pokemon, game, methodsMap) {
     : game.methods.map((id) => ({ id, ...methodsMap[id] })).filter((m) => m.name);
 }
 
-// 4. URL del sprite shiny oficial en PokéAPI
+// 4. URL del sprite shiny oficial en PokéAPI (soporta especie base, formas regionales/Gigamax y hembras)
 export function getShinySpriteUrl(id) {
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${id}.png`;
+}
+
+export function getVariantSpriteUrl(pokemonId, { spriteId = null, female = false } = {}) {
+  if (female) {
+    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/shiny/female/${pokemonId}.png`;
+  }
+  const targetId = spriteId || pokemonId;
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${targetId}.png`;
 }

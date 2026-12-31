@@ -23,7 +23,12 @@ public class FetchPokemon {
             "\"name\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"url\"\\s*:\\s*\"https://pokeapi\\.co/api/v2/pokemon-species/(\\d+)/\""
     );
 
+    private static final Pattern POKEMON_FORM_PATTERN = Pattern.compile(
+            "\"name\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"url\"\\s*:\\s*\"https://pokeapi\\.co/api/v2/pokemon/(\\d+)/\""
+    );
+
     record Pokemon(int id, String name, int gen) {}
+    record Variant(String key, String kind, String label, int spriteId) {}
 
     // Conjuntos de clasificación por ID de Pokédex Nacional
     private static final Set<Integer> ULTRA_BEASTS = Set.of(
@@ -428,6 +433,68 @@ public class FetchPokemon {
             }
         }
 
+        // 2.8. Descargar IDs de formas regionales (Alola/Galar/Hisui/Paldea) y Gigamax desde /api/v2/pokemon
+        System.out.println("Descargando catálogo de formas regionales y Gigamax...");
+        String allFormsJson = fetchJson("https://pokeapi.co/api/v2/pokemon?limit=2000");
+        Map<String, Integer> idBySlug = new HashMap<>();
+        for (Pokemon p : pokedex.values()) {
+            idBySlug.put(p.name().toLowerCase(), p.id());
+        }
+
+        Map<Integer, List<Variant>> variantsByPokemon = new HashMap<>();
+        Matcher fm = POKEMON_FORM_PATTERN.matcher(allFormsJson);
+        while (fm.find()) {
+            String slug = fm.group(1);
+            int formId = Integer.parseInt(fm.group(2));
+            if (formId <= 1025) continue;
+
+            String kind = null;
+            String label = null;
+            String baseSlug = null;
+
+            if (slug.endsWith("-gmax")) {
+                kind = "gmax";
+                label = "Gigamax";
+                baseSlug = slug.substring(0, slug.length() - 5);
+            } else if (slug.endsWith("-alola")) {
+                kind = "regional";
+                label = "Alola";
+                baseSlug = slug.substring(0, slug.length() - 6);
+            } else if (slug.endsWith("-galar")) {
+                kind = "regional";
+                label = "Galar";
+                baseSlug = slug.substring(0, slug.length() - 6);
+            } else if (slug.endsWith("-hisui")) {
+                kind = "regional";
+                label = "Hisui";
+                baseSlug = slug.substring(0, slug.length() - 6);
+            } else if (slug.endsWith("-paldea")) {
+                kind = "regional";
+                label = "Paldea";
+                baseSlug = slug.substring(0, slug.length() - 7);
+            } else if (slug.startsWith("tauros-paldea-")) {
+                kind = "regional";
+                String sub = slug.substring("tauros-paldea-".length());
+                label = sub.contains("combat") ? "Paldea Combate" : sub.contains("blaze") ? "Paldea Ardiente" : "Paldea Acuática";
+                baseSlug = "tauros";
+            }
+
+            if (kind != null && baseSlug != null) {
+                // Caso especial toxtricity-amped-gmax / urshifu-single-strike-gmax -> evitamos duplicados
+                if (baseSlug.equals("toxtricity-amped")) baseSlug = "toxtricity";
+                else if (baseSlug.equals("toxtricity-low-key")) continue;
+                else if (baseSlug.equals("urshifu-single-strike")) baseSlug = "urshifu";
+                else if (baseSlug.equals("urshifu-rapid-strike")) continue;
+
+                Integer baseId = idBySlug.get(baseSlug);
+                if (baseId != null) {
+                    String vKey = kind.equals("gmax") ? "gmax" : slug.substring(baseSlug.length() + 1);
+                    variantsByPokemon.computeIfAbsent(baseId, k -> new ArrayList<>())
+                            .add(new Variant(vKey, kind, label, formId));
+                }
+            }
+        }
+
         // 3. Construir el archivo JSON final con StringBuilder
         StringBuilder sb = new StringBuilder();
         sb.append("[\n");
@@ -440,7 +507,14 @@ public class FetchPokemon {
             boolean shinyAvailable = isShinyAvailable(p.id());
             boolean hasGenderDiff = GENDER_DIFF.contains(p.id());
             boolean rareFemale = RARE_FEMALE.contains(p.id());
-            List<String> forms = SPECIAL_FORMS.getOrDefault(p.id(), List.of());
+            List<String> forms = new ArrayList<>(SPECIAL_FORMS.getOrDefault(p.id(), List.of()));
+            List<Variant> variants = variantsByPokemon.getOrDefault(p.id(), List.of());
+            for (Variant v : variants) {
+                if (!forms.contains(v.label())) {
+                    if (forms.isEmpty()) forms.add("Normal");
+                    forms.add(v.label());
+                }
+            }
             Set<String> games = shinyAvailable
                     ? gamesByPokemon.getOrDefault(p.id(), Set.of())
                     : Set.of();
@@ -458,6 +532,17 @@ public class FetchPokemon {
             for (int i = 0; i < forms.size(); i++) {
                 if (i > 0) sb.append(",");
                 sb.append("\"").append(forms.get(i)).append("\"");
+            }
+            sb.append("],");
+
+            sb.append("\"variants\":[");
+            for (int i = 0; i < variants.size(); i++) {
+                Variant v = variants.get(i);
+                if (i > 0) sb.append(",");
+                sb.append("{\"key\":\"").append(v.key()).append("\",");
+                sb.append("\"kind\":\"").append(v.kind()).append("\",");
+                sb.append("\"label\":\"").append(v.label()).append("\",");
+                sb.append("\"spriteId\":").append(v.spriteId()).append("}");
             }
             sb.append("],");
 

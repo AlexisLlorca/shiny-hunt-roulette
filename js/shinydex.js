@@ -1,8 +1,20 @@
 import { loadShinyDex, saveShinyDex, exportBackupJson, importBackupJson } from './storage.js';
-import { getShinySpriteUrl } from './filters.js';
+import { getShinySpriteUrl, getVariantSpriteUrl } from './filters.js?v=17';
 import { calculateShinyValue } from './rarity.js';
-import { renderPokemonWiki } from './pokewiki.js?v=14';
-import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=14';
+import { renderPokemonWiki } from './pokewiki.js?v=17';
+import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=17';
+
+const DEX_OPTIONS_KEY = 'shr_dex_variant_options';
+
+function loadVariantOptions() {
+  try {
+    const raw = localStorage.getItem(DEX_OPTIONS_KEY);
+    if (!raw) return { showFemale: true, showRegional: true, showGmax: true };
+    return { showFemale: true, showRegional: true, showGmax: true, ...JSON.parse(raw) };
+  } catch {
+    return { showFemale: true, showRegional: true, showGmax: true };
+  }
+}
 
 export class ShinyDexManager {
   constructor({ allPokemon, gamesData, onChange }) {
@@ -10,6 +22,7 @@ export class ShinyDexManager {
     this.gamesData = gamesData;
     this.onChange = onChange;
     this.captures = loadShinyDex();
+    this.variantOptions = loadVariantOptions();
     this.activePokemon = null;
 
     this.setupControls();
@@ -24,6 +37,23 @@ export class ShinyDexManager {
   setupControls() {
     ['dex-search', 'dex-filter-status', 'dex-filter-gen'].forEach((id) => {
       document.getElementById(id).addEventListener('input', () => this.render());
+    });
+
+    // Toggles de Living Form ShinyDex (Hembras, Regionales y Gigamax)
+    const toggleMap = [
+      ['dex-show-female', 'showFemale'],
+      ['dex-show-regional', 'showRegional'],
+      ['dex-show-gmax', 'showGmax'],
+    ];
+    toggleMap.forEach(([elId, key]) => {
+      const cb = document.getElementById(elId);
+      if (!cb) return;
+      cb.checked = this.variantOptions[key];
+      cb.addEventListener('change', () => {
+        this.variantOptions[key] = cb.checked;
+        localStorage.setItem(DEX_OPTIONS_KEY, JSON.stringify(this.variantOptions));
+        this.render();
+      });
     });
 
     // Exportar copia de seguridad en JSON
@@ -68,27 +98,14 @@ export class ShinyDexManager {
     document.getElementById('modal-cancel').addEventListener('click', () => dialog.close());
     document.getElementById('modal-close-x').addEventListener('click', () => dialog.close());
 
-    // Botón de registro rápido en 1 clic dentro del modal
-    const quickBtn = document.getElementById('modal-quick-btn');
-    if (quickBtn) {
-      quickBtn.addEventListener('click', () => {
-        if (!this.activePokemon) return;
-        this.addQuickCapture(this.activePokemon);
-        this.renderExistingInModal();
-      });
-    }
-
-    // Pestañas dentro del modal: Registrar Shiny vs Ficha & Rutas
     document.querySelectorAll('.modal-tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => this.switchModalTab(btn.dataset.modalTab));
     });
 
-    // Recalcular puntos y rango en vivo al cambiar forma, género o método
     ['modal-form', 'modal-gender', 'modal-method'].forEach((id) => {
       document.getElementById(id).addEventListener('change', () => this.updateRarityPreview());
     });
 
-    // Al cambiar de juego, actualizar los métodos disponibles de ese juego
     document.getElementById('modal-game').addEventListener('change', () => {
       this.populateMethodsForSelectedGame();
       this.updateRarityPreview();
@@ -177,20 +194,20 @@ export class ShinyDexManager {
     }
   }
 
-  addQuickCapture(pokemon) {
+  addQuickCapture(pokemon, { form = 'Normal', gender = 'unknown' } = {}) {
     const valuation = calculateShinyValue({
       pokemon,
       method: { odds: 512 },
-      gender: 'unknown',
-      form: 'Normal',
+      gender,
+      form,
     });
 
     this.captures.unshift({
       uid: crypto.randomUUID(),
       pokemonId: pokemon.id,
       quick: true,
-      form: 'Normal',
-      gender: 'unknown',
+      form,
+      gender,
       gameId: 'quick',
       methodId: 'quick',
       encounters: 1,
@@ -204,14 +221,31 @@ export class ShinyDexManager {
     if (this.onChange) this.onChange();
   }
 
-  toggleQuickCapture(pokemon) {
-    const existing = this.captures.filter((c) => c.pokemonId === pokemon.id);
+  getCapturesForEntry(entry) {
+    return this.captures.filter((c) => {
+      if (c.pokemonId !== entry.pokemon.id) return false;
+      const cForm = c.form || 'Normal';
+      if (entry.kind === 'female') {
+        return cForm === 'Normal' && c.gender === 'female';
+      }
+      if (entry.kind === 'regional' || entry.kind === 'gmax') {
+        return cForm === entry.form;
+      }
+      // Tarjeta base: si el usuario muestra tarjetas de hembra separadas, la base no cuenta capturas exclusivamente hembra
+      if (this.variantOptions.showFemale && entry.pokemon.hasGenderDiff) {
+        return cForm === 'Normal' && c.gender !== 'female';
+      }
+      return cForm === 'Normal';
+    });
+  }
+
+  toggleQuickEntry(entry) {
+    const existing = this.getCapturesForEntry(entry);
     if (existing.length === 0) {
-      this.addQuickCapture(pokemon);
+      this.addQuickCapture(entry.pokemon, { form: entry.form, gender: entry.gender });
       return;
     }
 
-    // Si solo tiene un registro rápido, lo quitamos al instante en 1 clic
     const quickOnly = existing.length === 1 && existing[0].quick;
     if (quickOnly) {
       this.captures = this.captures.filter((c) => c.uid !== existing[0].uid);
@@ -219,30 +253,42 @@ export class ShinyDexManager {
       this.render();
       if (this.onChange) this.onChange();
     } else {
-      // Si tiene capturas detalladas, abrimos el modal para no borrarlas por accidente
-      this.openCaptureModal(pokemon, { initialTab: 'capture' });
+      this.openCaptureModal(entry.pokemon, {
+        form: entry.form,
+        gender: entry.gender,
+        spriteUrl: entry.spriteUrl,
+        initialTab: 'capture',
+      });
     }
   }
 
-  openCaptureModal(pokemon, { gameId = null, methodId = null, encounters = 1, initialTab = 'capture' } = {}) {
+  openCaptureModal(
+    pokemon,
+    { gameId = null, methodId = null, encounters = 1, form = null, gender = 'unknown', spriteUrl = null, initialTab = 'capture' } = {}
+  ) {
     this.activePokemon = pokemon;
     const dialog = document.getElementById('capture-modal');
 
-    document.getElementById('modal-sprite').src = getShinySpriteUrl(pokemon.id);
+    const modalSprite = document.getElementById('modal-sprite');
+    modalSprite.src = spriteUrl || getShinySpriteUrl(pokemon.id);
+    modalSprite.onerror = () => {
+      modalSprite.onerror = null;
+      modalSprite.src = getShinySpriteUrl(pokemon.id);
+    };
     document.getElementById('modal-title').textContent = `#${pokemon.id} ${pokemon.name} ✨`;
 
-    // Formas disponibles (si no tiene formas especiales, solo "Normal")
     const formSelect = document.getElementById('modal-form');
     formSelect.innerHTML = '';
-    const forms = pokemon.forms && pokemon.forms.length > 0 ? pokemon.forms : ['Normal'];
+    const forms = pokemon.forms && pokemon.forms.length > 0 ? [...pokemon.forms] : ['Normal'];
+    if (form && !forms.includes(form)) forms.push(form);
     forms.forEach((f) => {
       const opt = document.createElement('option');
       opt.value = f;
       opt.textContent = f;
+      if (form && f === form) opt.selected = true;
       formSelect.appendChild(opt);
     });
 
-    // Juegos disponibles
     const gameSelect = document.getElementById('modal-game');
     gameSelect.innerHTML = '';
     this.gamesData.games.forEach((g) => {
@@ -253,15 +299,8 @@ export class ShinyDexManager {
       gameSelect.appendChild(opt);
     });
 
-    document.getElementById('modal-gender').value = 'unknown';
+    document.getElementById('modal-gender').value = gender || 'unknown';
     document.getElementById('modal-encounters').value = Math.max(1, Number(encounters) || 1);
-
-    // Si viene desde la Ruleta (con juego/método preseleccionados), desplegamos el acordeón automáticamente;
-    // si viene desde la ShinyDex, lo dejamos plegado para una vista limpia y rápida
-    const accordion = document.getElementById('modal-details-accordion');
-    if (accordion) {
-      accordion.open = Boolean(gameId || methodId);
-    }
 
     this.populateMethodsForSelectedGame(methodId);
     this.updateRarityPreview();
@@ -287,7 +326,7 @@ export class ShinyDexManager {
       const gameName = c.gameId === 'quick' ? t('quick_log_label') : (gameObj ? getGameName(gameObj) : c.gameId);
       const tierName = getTierLabel(c.tier.id, c.tier.label);
       const detailsText = c.gameId === 'quick'
-        ? t('quick_log_label')
+        ? `${c.form} (${genderIcons[c.gender] || '—'}) · ${t('quick_log_label')}`
         : `${c.form} (${genderIcons[c.gender] || '—'}) · ${gameName} · ${c.encounters} ${t('modal_enc_short')}`;
       const row = document.createElement('div');
       row.className = 'capture-row';
@@ -309,79 +348,152 @@ export class ShinyDexManager {
     });
   }
 
+  buildDexEntries(filteredPokemon) {
+    const entries = [];
+    filteredPokemon.forEach((p) => {
+      // 1. Tarjeta base
+      entries.push({
+        pokemon: p,
+        kind: 'base',
+        form: 'Normal',
+        gender: 'unknown',
+        subtitle: '',
+        spriteUrl: getShinySpriteUrl(p.id),
+      });
+
+      // 2. Tarjeta Hembra (si tiene diferencia visual y está activado el toggle)
+      if (this.variantOptions.showFemale && p.hasGenderDiff) {
+        entries.push({
+          pokemon: p,
+          kind: 'female',
+          form: 'Normal',
+          gender: 'female',
+          subtitle: t('variant_female'),
+          spriteUrl: getVariantSpriteUrl(p.id, { female: true }),
+        });
+      }
+
+      // 3. Formas regionales (Alola, Galar, Hisui, Paldea) y Gigamax
+      (p.variants || []).forEach((v) => {
+        if (v.kind === 'regional' && !this.variantOptions.showRegional) return;
+        if (v.kind === 'gmax' && !this.variantOptions.showGmax) return;
+        entries.push({
+          pokemon: p,
+          kind: v.kind,
+          form: v.label,
+          gender: 'unknown',
+          subtitle: v.kind === 'gmax' ? t('variant_gmax') : v.label,
+          spriteUrl: getVariantSpriteUrl(p.id, { spriteId: v.spriteId }),
+        });
+      });
+    });
+    return entries;
+  }
+
   render() {
     const capturedIds = this.getCapturedPokemonIds();
     const totalAvailable = this.allPokemon.filter((p) => p.shinyAvailable).length;
     const totalPoints = this.captures.reduce((sum, c) => sum + (c.points || 0), 0);
 
-    // 1. Estadísticas superiores
     document.getElementById('shinydex-stats').innerHTML = `
       <div class="stat-box"><span>${t('dex_stat_unique')}</span><strong>${capturedIds.size} / ${totalAvailable}</strong></div>
       <div class="stat-box"><span>${t('dex_stat_total')}</span><strong>${this.captures.length}</strong></div>
       <div class="stat-box"><span>${t('dex_stat_points')}</span><strong style="color:var(--accent)">${totalPoints} pts</strong></div>
     `;
 
-    // 2. Filtros de búsqueda
     const query = document.getElementById('dex-search').value.trim().toLowerCase();
     const status = document.getElementById('dex-filter-status').value;
     const gen = document.getElementById('dex-filter-gen').value;
 
-    const filtered = this.allPokemon.filter((p) => {
+    const filteredSpecies = this.allPokemon.filter((p) => {
       if (query && !p.name.toLowerCase().includes(query) && !String(p.id).includes(query)) return false;
       if (gen !== 'all' && p.gen !== Number(gen)) return false;
-      if (status === 'captured' && !capturedIds.has(p.id)) return false;
-      if (status === 'missing' && (!p.shinyAvailable || capturedIds.has(p.id))) return false;
       if (status === 'locked' && p.shinyAvailable) return false;
       return true;
     });
 
-    // 3. Pintar todas las tarjetas filtradas usando DocumentFragment (1 solo reflow, súper fluido)
+    const entries = this.buildDexEntries(filteredSpecies).filter((entry) => {
+      const hasCap = this.getCapturesForEntry(entry).length > 0;
+      if (status === 'captured' && !hasCap) return false;
+      if (status === 'missing' && (!entry.pokemon.shinyAvailable || hasCap)) return false;
+      return true;
+    });
+
     const grid = document.getElementById('shinydex-grid');
     grid.innerHTML = '';
 
-    if (filtered.length === 0) {
+    if (entries.length === 0) {
       grid.innerHTML = `<p class="muted-small">${t('dex_empty')}</p>`;
       return;
     }
 
     const fragment = document.createDocumentFragment();
 
-    filtered.forEach((p) => {
-      const myCaptures = this.captures.filter((c) => c.pokemonId === p.id);
+    entries.forEach((entry) => {
+      const p = entry.pokemon;
+      const myCaptures = this.getCapturesForEntry(entry);
       const isCaptured = myCaptures.length > 0;
       const bestCapture = myCaptures.sort((a, b) => b.points - a.points)[0];
+      const padNum = `#${String(p.id).padStart(4, '0')}`;
 
       const card = document.createElement('div');
       card.className = `dex-card ${isCaptured ? 'captured' : ''} ${!p.shinyAvailable ? 'locked' : ''}`;
       card.innerHTML = `
-        <span class="dex-num">#${p.id}</span>
-        ${
-          p.shinyAvailable
-            ? `<button type="button" class="dex-quick-check ${isCaptured ? 'is-checked' : ''}" title="${isCaptured ? t('quick_check_remove') : t('quick_check_add')}" aria-label="${t('quick_check_add')}">✓</button>`
-            : ''
-        }
-        <img loading="lazy" decoding="async" src="${getShinySpriteUrl(p.id)}" alt="${p.name}">
+        <div class="dex-card-top">
+          <div class="dex-top-left">
+            <span class="dex-num">${padNum}</span>
+            <button type="button" class="btn-dex-info">${t('dex_btn_info')}</button>
+          </div>
+          ${
+            p.shinyAvailable
+              ? `<button type="button" class="dex-quick-check ${isCaptured ? 'is-checked' : ''}" title="${isCaptured ? t('quick_check_remove') : t('quick_check_add')}" aria-label="${t('quick_check_add')}">✓</button>`
+              : ''
+          }
+        </div>
+        <img loading="lazy" decoding="async" src="${entry.spriteUrl}" alt="${p.name} ${entry.subtitle}">
         <h4>${p.name}</h4>
+        ${entry.subtitle ? `<span class="dex-variant-sub variant-${entry.kind}">${entry.subtitle}</span>` : ''}
         <div class="dex-tags">
           ${!p.shinyAvailable ? '<span class="tag locked-tag">🔒 Lock</span>' : ''}
-          ${p.hasGenderDiff ? '<span class="tag">♂/♀</span>' : ''}
-          ${p.forms?.length > 0 ? `<span class="tag">${t('dex_forms_tag', { count: p.forms.length })}</span>` : ''}
           ${bestCapture ? `<span class="tag" style="background:${bestCapture.tier.color};color:#0f172a">${getTierLabel(bestCapture.tier.id, bestCapture.tier.label)} · ${bestCapture.points}</span>` : ''}
         </div>
       `;
+
+      // Fallback de imagen si alguna variante no tiene artwork shiny
+      const img = card.querySelector('img');
+      img.addEventListener('error', () => {
+        if (img.dataset.fallback) return;
+        img.dataset.fallback = '1';
+        img.src = getShinySpriteUrl(p.id);
+      });
+
+      card.querySelector('.btn-dex-info').addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.openCaptureModal(p, {
+          form: entry.form,
+          gender: entry.gender,
+          spriteUrl: entry.spriteUrl,
+          initialTab: 'wiki',
+        });
+      });
 
       const quickCheckBtn = card.querySelector('.dex-quick-check');
       if (quickCheckBtn) {
         quickCheckBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this.toggleQuickCapture(p);
+          this.toggleQuickEntry(entry);
         });
       }
 
-      // Permitimos abrir incluso los Shiny Lock para consultar su Ficha / Stats / Rutas
       card.addEventListener('click', () =>
-        this.openCaptureModal(p, { initialTab: p.shinyAvailable ? 'capture' : 'wiki' })
+        this.openCaptureModal(p, {
+          form: entry.form,
+          gender: entry.gender,
+          spriteUrl: entry.spriteUrl,
+          initialTab: p.shinyAvailable ? 'capture' : 'wiki',
+        })
       );
+
       fragment.appendChild(card);
     });
 

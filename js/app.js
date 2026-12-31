@@ -10,9 +10,9 @@ import {
   getEligibleGamesForPokemon,
   getEligibleMethodsForPokemonInGame,
   getShinySpriteUrl,
-} from './filters.js';
+} from './filters.js?v=17';
 import { RouletteWheel, buildWheelSample } from './wheel.js';
-import { ShinyDexManager } from './shinydex.js?v=14';
+import { ShinyDexManager } from './shinydex.js?v=17';
 import {
   getLang,
   setLang,
@@ -21,7 +21,7 @@ import {
   getGameName,
   getMethodName,
   getMethodDescription,
-} from './i18n.js?v=14';
+} from './i18n.js?v=17';
 
 // Estado global de la aplicación
 let allPokemon = [];
