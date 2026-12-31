@@ -193,7 +193,7 @@ const VERSION_LABELS = {
   'mega-dimension': 'DLC Megadimensión (Z-A)',
 };
 
-// Traducción rápida de términos comunes en rutas y zonas de PokéAPI al español de España
+// Traducciones exactas de zonas y sufijos frecuentes al español de España (sin mezclar spanglish)
 const LOCATION_EXACT = {
   'ultra-space-ultra-ruin': 'Ultraumbral: Ultrarruinas',
   'ultra-space-ultra-deep-sea': 'Ultraumbral: Ultramar Profundo',
@@ -222,63 +222,50 @@ const LOCATION_EXACT = {
   'sky-pillar': 'Pilar Celeste',
   'great-marsh': 'Gran Pantano',
   'trophy-garden': 'Jardín Trofeo',
+  'postwick-leons-room': 'Pueblo Yarda (Habitación de Lionel)',
 };
 
-const WORD_TRANSLATIONS = {
-  route: 'Ruta',
-  forest: 'Bosque',
-  woods: 'Bosque',
-  cave: 'Cueva',
-  cavern: 'Caverna',
-  tunnel: 'Túnel',
-  mountain: 'Monte',
-  mt: 'Monte',
-  lake: 'Lago',
-  sea: 'Mar',
-  ocean: 'Océano',
-  river: 'Río',
-  island: 'Isla',
-  islands: 'Islas',
-  city: 'Ciudad',
-  town: 'Pueblo',
-  village: 'Aldea',
-  tower: 'Torre',
-  ruins: 'Ruinas',
-  ruin: 'Ruina',
-  meadow: 'Pradera',
-  desert: 'Desierto',
-  jungle: 'Selva',
-  bay: 'Bahía',
-  beach: 'Playa',
-  coast: 'Costa',
-  hill: 'Colina',
-  park: 'Parque',
-  garden: 'Jardín',
-  bridge: 'Puente',
-  path: 'Senda',
-  road: 'Camino',
-  north: 'Norte',
-  south: 'Sur',
-  east: 'Este',
-  west: 'Oeste',
-  ultra: 'Ultra',
-  space: 'Espacio',
-  wild: 'Silvestre',
-  zone: 'Zona',
-  lair: 'Nido',
-  crown: 'Corona',
-  tundra: 'Tundra',
-  isle: 'Isla',
-  armor: 'Armadura',
-  paldea: 'Paldea',
-  galar: 'Galar',
-  alola: 'Alola',
-  kalos: 'Kalos',
-  unova: 'Teselia',
-  sinnoh: 'Sinnoh',
-  hoenn: 'Hoenn',
-  johto: 'Johto',
+const GALAR_ZONES = {
+  'lake-of-outrage': 'Lago del Enfado',
+  'hammerlocke-hills': 'Colina Artejo',
+  'fields-of-honor': 'Prado Reverencia',
+  'challenge-beach': 'Playa Desafío',
+  'loop-lagoon': 'Mar Meloso',
+  'soothing-wetlands': 'Humedal Frescor',
+  'forest-of-focus': 'Bosque Concentración',
+  'workout-sea': 'Mar Gimnasio',
+  'stepping-stone-sea': 'Mar Andador',
+  'insane-sea': 'Mar Insular',
+  'honeycalm-sea': 'Mar Calma',
+  'honeycalm-island': 'Isla Calma',
+  'rolling-fields': 'Pradera Radiante',
+  'dappled-grove': 'Arboleda Claroscuro',
+  'watchtower-ruins': 'Torre en Ruinas',
+  'east-lake-axewell': 'Lago Axew (Este)',
+  'west-lake-axewell': 'Lago Axew (Oeste)',
+  'axews-eye': 'Ojo de Axew',
+  'south-lake-miloch': 'Lago Milotic (Sur)',
+  'north-lake-miloch': 'Lago Milotic (Norte)',
+  'giants-seat': 'Silla del Gigante',
+  'motostoke-riverbank': 'Ribera de Pistón',
+  'bridge-field': 'Valle Entrepuentes',
+  'stony-wilderness': 'Cornisa de Artejo',
+  'dusty-bowl': 'Cuenca Polvorienta',
+  'giants-mirror': 'Espejo del Gigante',
+  'giants-cap': 'Gorro del Gigante',
+  'slumbering-weald': 'Bosque Oniria',
+};
+
+const REGION_ES = {
   kanto: 'Kanto',
+  johto: 'Johto',
+  hoenn: 'Hoenn',
+  sinnoh: 'Sinnoh',
+  unova: 'Teselia',
+  kalos: 'Kalos',
+  alola: 'Alola',
+  galar: 'Galar',
+  paldea: 'Paldea',
   hisui: 'Hisui',
 };
 
@@ -294,21 +281,26 @@ function translateLocationName(rawSlug) {
   const clean = rawSlug.replace(/-area$/i, '').toLowerCase();
   if (LOCATION_EXACT[clean]) return LOCATION_EXACT[clean];
 
-  // Si empieza por una región + route + número (ej. kanto-route-1 -> Ruta 1 (Kanto))
+  // Rutas numeradas: kanto-route-1 -> Ruta 1 — Kanto
   const routeMatch = clean.match(/^(kanto|johto|hoenn|sinnoh|unova|kalos|alola|galar|paldea)-route-(\d+)(.*)$/);
   if (routeMatch) {
-    const region = WORD_TRANSLATIONS[routeMatch[1]] || routeMatch[1];
+    const region = REGION_ES[routeMatch[1]] || formatSlug(routeMatch[1]);
     const num = routeMatch[2];
-    const extra = routeMatch[3] ? ` (${formatSlug(routeMatch[3].replace(/^-/, ''))})` : '';
-    return `Ruta ${num} — ${region}${extra}`;
+    return `Ruta ${num} — ${region}`;
   }
 
-  // Traducción palabra a palabra para el resto de zonas
-  return clean
-    .split('-')
-    .filter((w) => w !== 'b1f' && w !== '1f' ? true : true)
-    .map((w) => WORD_TRANSLATIONS[w] || (w.charAt(0).toUpperCase() + w.slice(1)))
-    .join(' ');
+  // Nidos Dinamax de Galar: lake-of-outrage-max-den-c -> Lago del Enfado (Nido Dinamax C)
+  const denMatch = clean.match(/^(.+)-max-den-([a-z0-9]+)$/);
+  if (denMatch) {
+    const zoneEs = GALAR_ZONES[denMatch[1]] || formatSlug(denMatch[1]);
+    return `${zoneEs} (Nido Dinamax ${denMatch[2].toUpperCase()})`;
+  }
+
+  // Zonas exactas de Galar
+  if (GALAR_ZONES[clean]) return GALAR_ZONES[clean];
+
+  // Si no tenemos traducción completa exacta, devolvemos el nombre limpio sin mezclar spanglish
+  return formatSlug(clean);
 }
 
 function getStatColor(val) {

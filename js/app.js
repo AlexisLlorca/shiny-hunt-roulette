@@ -12,7 +12,7 @@ import {
   getShinySpriteUrl,
 } from './filters.js';
 import { RouletteWheel, buildWheelSample } from './wheel.js';
-import { ShinyDexManager } from './shinydex.js?v=12';
+import { ShinyDexManager } from './shinydex.js?v=13';
 import {
   getLang,
   setLang,
