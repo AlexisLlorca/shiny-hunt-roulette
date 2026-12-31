@@ -438,7 +438,7 @@ function renderCollection() {
 async function loadData() {
   const [pokemonRes, gamesRes] = await Promise.all([
     fetch('data/pokemon.json?v=18'),
-    fetch('data/games.json?v=18'),
+    fetch('data/games.json?v=19'),
   ]);
 
   allPokemon = await pokemonRes.json();
