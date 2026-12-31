@@ -410,6 +410,7 @@ export async function fetchPokemonWikiData(pokemonId) {
 
     loc.version_details.forEach((vd) => {
       const versionKey = vd.version.name;
+      if (!VERSION_LABELS[versionKey]) return; // Filtramos versiones japonesas (red-japan, green-japan...) y spin-offs
       if (!encountersByVersion[versionKey]) {
         encountersByVersion[versionKey] = [];
       }
