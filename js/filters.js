@@ -64,3 +64,21 @@ export function getVariantSpriteUrl(pokemonId, { spriteId = null, female = false
   const targetId = spriteId || pokemonId;
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${targetId}.png`;
 }
+
+// Juegos donde no existe el Amuleto Iris (Gen 2-4, Negro/Blanco 1, RF/VH Switch y Pokémon GO)
+const NO_CHARM_GAMES = new Set([
+  'gold', 'silver', 'crystal',
+  'ruby', 'sapphire', 'emerald', 'fr', 'lg', 'fr_switch', 'lg_switch',
+  'diamond', 'pearl', 'platinum', 'hg', 'ss',
+  'black', 'white', 'go',
+]);
+
+// 5. Probabilidad real del método teniendo en cuenta si el jugador tiene el Amuleto Iris
+export function getEffectiveOdds(method, gameId, hasShinyCharm = false) {
+  const baseOdds = method?.odds ?? 4096;
+  if (!hasShinyCharm || !method?.charmOdds) return baseOdds;
+  if (gameId && NO_CHARM_GAMES.has(gameId)) return baseOdds;
+  // En Diamante Brillante / Perla Reluciente el Amuleto Iris solo afecta a la crianza (Método Masuda)
+  if ((gameId === 'bd' || gameId === 'sp') && method.id !== 'masuda') return baseOdds;
+  return method.charmOdds;
+}

@@ -1855,3 +1855,175 @@ h1, h2, h3, h4 {
     width: 14px;
   }
 }
+
+
+/* === Toggle Amuleto Iris & Botón Modo OBS === */
+.filters-bar label.charm-toggle {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fde68a;
+}
+
+.filters-bar label.charm-toggle:hover {
+  border-color: var(--accent);
+  background: rgba(251, 191, 36, 0.2);
+}
+
+.btn-obs {
+  background: rgba(168, 85, 247, 0.16);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  border-radius: 10px;
+  padding: 0.55rem 0.95rem;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+}
+
+.btn-obs:hover {
+  background: rgba(168, 85, 247, 0.3);
+  border-color: #c084fc;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* === Modo OBS (?obs=1) con fondo transparente === */
+html.obs-mode,
+body.obs-mode {
+  background: transparent !important;
+  background-image: none !important;
+  min-height: auto;
+  overflow: hidden;
+}
+
+body.obs-mode .topbar,
+body.obs-mode .container,
+body.obs-mode .site-footer,
+body.obs-mode .capture-modal {
+  display: none !important;
+}
+
+.obs-overlay {
+  padding: 14px;
+  display: inline-block;
+}
+
+.obs-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(11, 16, 33, 0.86);
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  border-radius: 20px;
+  padding: 0.9rem 1.35rem 0.9rem 1rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(99, 102, 241, 0.25);
+  min-width: 390px;
+  max-width: 520px;
+}
+
+.obs-card.obs-empty {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 1.1rem 1.4rem;
+}
+
+.obs-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.obs-sub {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.obs-sprite-wrap {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.28), rgba(99, 102, 241, 0.08) 68%, transparent 72%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.obs-sprite {
+  width: 102px;
+  height: 102px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(251, 191, 36, 0.4));
+  animation: obs-float 3.2s ease-in-out infinite;
+}
+
+@keyframes obs-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.obs-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.obs-name {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.obs-meta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.obs-counter-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin-top: 0.15rem;
+}
+
+.obs-count {
+  font-family: var(--font-mono);
+  font-size: 2.15rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #fbbf24;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+}
+
+.obs-prob {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.obs-hover-controls {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.obs-card:hover .obs-hover-controls {
+  opacity: 1;
+}

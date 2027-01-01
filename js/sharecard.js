@@ -1,5 +1,5 @@
-import { getShinySpriteUrl, getVariantSpriteUrl } from './filters.js?v=21';
-import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=21';
+import { getShinySpriteUrl, getVariantSpriteUrl } from './filters.js?v=22';
+import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=22';
 
 function loadImageCors(url) {
   return new Promise((resolve, reject) => {

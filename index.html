@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Luckiest+Guy&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=21">
+    <link rel="stylesheet" href="css/styles.css?v=22">
 </head>
 
 <body>
@@ -63,6 +63,7 @@
                 <label><input type="checkbox" id="filter-ultrabeast" checked> <span data-i18n="filter_ultrabeast">Ultraentes</span></label>
                 <label><input type="checkbox" id="filter-mythical" checked> <span data-i18n="filter_mythical">Singulares</span></label>
                 <label><input type="checkbox" id="filter-exclude-captured"> <span data-i18n="filter_exclude_captured">Ocultar ya capturados</span></label>
+                <label class="charm-toggle"><input type="checkbox" id="filter-shiny-charm"> <span data-i18n="filter_shiny_charm">✨ Amuleto Iris</span></label>
             </div>
 
             <div class="roulette-stage">
@@ -217,7 +218,9 @@
         </div>
     </dialog>
 
-    <script type="module" src="js/app.js?v=21"></script>
+    <div id="obs-overlay" class="obs-overlay hidden"></div>
+
+    <script type="module" src="js/app.js?v=22"></script>
 </body>
 
 </html>

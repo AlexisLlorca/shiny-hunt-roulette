@@ -4,15 +4,18 @@ import {
   loadActiveHunt,
   saveActiveHunt,
   clearActiveHunt,
-} from './storage.js';
+  loadShinyCharm,
+  saveShinyCharm,
+} from './storage.js?v=22';
 import {
   getEligiblePokemon,
   getEligibleGamesForPokemon,
   getEligibleMethodsForPokemonInGame,
   getShinySpriteUrl,
-} from './filters.js?v=21';
+  getEffectiveOdds,
+} from './filters.js?v=22';
 import { RouletteWheel, buildWheelSample } from './wheel.js';
-import { ShinyDexManager } from './shinydex.js?v=21';
+import { ShinyDexManager } from './shinydex.js?v=22';
 import {
   getLang,
   setLang,
@@ -21,12 +24,14 @@ import {
   getGameName,
   getMethodName,
   getMethodDescription,
-} from './i18n.js?v=21';
+} from './i18n.js?v=22';
 
 // Estado global de la aplicación
+const IS_OBS_MODE = new URLSearchParams(window.location.search).get('obs') === '1';
 let allPokemon = [];
 let gamesData = null;
 let ownedGames = loadOwnedGames();
+let hasShinyCharm = loadShinyCharm();
 let filters = {
   includeNormal: true,
   includeLegendary: true,
@@ -84,6 +89,17 @@ function setupFilters() {
       resetHunt();
     });
   });
+
+  // Toggle de Amuleto Iris (Shiny Charm): recalcula odds en vivo sin reiniciar la cacería
+  const charmCb = document.getElementById('filter-shiny-charm');
+  if (charmCb) {
+    charmCb.checked = hasShinyCharm;
+    charmCb.addEventListener('change', () => {
+      hasShinyCharm = charmCb.checked;
+      saveShinyCharm(hasShinyCharm);
+      if (selectedPokemon) renderResultCard();
+    });
+  }
 }
 
 // Traduce todos los textos estáticos con data-i18n y actualiza las vistas dinámicas
@@ -206,29 +222,111 @@ function persistHunt() {
   });
 }
 
+function getCurrentEffectiveOdds() {
+  if (!selectedMethod) return 4096;
+  return getEffectiveOdds(selectedMethod, selectedGame?.id, hasShinyCharm);
+}
+
+function buildObsUrl() {
+  const url = new URL(window.location.href);
+  url.search = '';
+  url.searchParams.set('obs', '1');
+  if (selectedPokemon) url.searchParams.set('p', String(selectedPokemon.id));
+  if (selectedGame) url.searchParams.set('g', selectedGame.id);
+  if (selectedMethod) url.searchParams.set('m', selectedMethod.id);
+  url.searchParams.set('e', String(encounterCount));
+  if (hasShinyCharm) url.searchParams.set('charm', '1');
+  return url.toString();
+}
+
+function renderObsOverlay() {
+  const container = document.getElementById('obs-overlay');
+  if (!container) return;
+  container.classList.remove('hidden');
+
+  if (!selectedPokemon || !selectedGame || !selectedMethod) {
+    container.innerHTML = `
+      <div class="obs-card obs-empty">
+        <div class="obs-title">✨ ${t('obs_waiting')}</div>
+        <div class="obs-sub">${t('obs_waiting_hint')}</div>
+      </div>
+    `;
+    return;
+  }
+
+  const effOdds = getCurrentEffectiveOdds();
+  const cumulative = (1 - Math.pow(1 - 1 / effOdds, encounterCount)) * 100;
+  const cleanMethod = getMethodName(selectedMethod).replace(/\s*\(1\/\d+\)/, '');
+  const charmBadge = hasShinyCharm && effOdds < (selectedMethod.odds || effOdds) ? ' ✨' : '';
+
+  container.innerHTML = `
+    <div class="obs-card">
+      <div class="obs-sprite-wrap">
+        <img class="obs-sprite" src="${getShinySpriteUrl(selectedPokemon.id)}" alt="${selectedPokemon.name} Shiny">
+      </div>
+      <div class="obs-body">
+        <div class="obs-name">#${String(selectedPokemon.id).padStart(4, '0')} ${selectedPokemon.name} ✨</div>
+        <div class="obs-meta">${getGameName(selectedGame)} · ${cleanMethod} (1/${effOdds}${charmBadge})</div>
+        <div class="obs-counter-row">
+          <span class="obs-count" id="obs-count-num">${encounterCount}</span>
+          <span class="obs-prob" id="obs-count-prob">${cumulative.toFixed(1)}%</span>
+        </div>
+        <div class="obs-hover-controls">
+          <button type="button" id="obs-minus" class="btn-enc">-1</button>
+          <button type="button" id="obs-plus" class="btn-enc btn-enc-plus">+1</button>
+          <button type="button" id="obs-reset" class="btn-enc">↺</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const syncObsCount = () => {
+    persistHunt();
+    const numEl = document.getElementById('obs-count-num');
+    const probEl = document.getElementById('obs-count-prob');
+    if (numEl) numEl.textContent = encounterCount;
+    if (probEl) {
+      const pct = (1 - Math.pow(1 - 1 / effOdds, encounterCount)) * 100;
+      probEl.textContent = `${pct.toFixed(1)}%`;
+    }
+  };
+
+  document.getElementById('obs-plus').addEventListener('click', () => { encounterCount++; syncObsCount(); });
+  document.getElementById('obs-minus').addEventListener('click', () => { encounterCount = Math.max(0, encounterCount - 1); syncObsCount(); });
+  document.getElementById('obs-reset').addEventListener('click', () => { encounterCount = 0; syncObsCount(); });
+}
+
 function updateEncounterDisplay() {
+  if (IS_OBS_MODE) {
+    renderObsOverlay();
+    return;
+  }
   const numEl = document.getElementById('live-encounters-num');
   const probEl = document.getElementById('live-encounters-prob');
   if (!numEl || !probEl || !selectedMethod) return;
 
   numEl.textContent = encounterCount;
-  const odds = selectedMethod.odds || 4096;
+  const odds = getCurrentEffectiveOdds();
   const cumulative = (1 - Math.pow(1 - 1 / odds, encounterCount)) * 100;
   probEl.textContent = t('prob_cumulative', { pct: cumulative.toFixed(1), odds });
 }
 
 // Muestra el progreso de la cacería (sprite shiny, juego, método, contador en vivo y botón de captura)
 function renderResultCard() {
+  if (IS_OBS_MODE) {
+    renderObsOverlay();
+    return;
+  }
   const card = document.getElementById('result-card');
   if (!selectedPokemon) {
     return;
   }
 
   const catLabel = t(`cat_${selectedPokemon.category}`) || t('cat_normal');
+  const effOdds = getCurrentEffectiveOdds();
+  const charmTag = selectedMethod && hasShinyCharm && effOdds < (selectedMethod.odds || effOdds) ? ' ✨' : '';
   const methodDisplay = selectedMethod
-    ? (getMethodName(selectedMethod).includes('1/')
-        ? getMethodName(selectedMethod)
-        : `${getMethodName(selectedMethod)} (1/${selectedMethod.odds})`)
+    ? `${getMethodName(selectedMethod).replace(/\s*\(1\/\d+\)/, '')} (1/${effOdds}${charmTag})`
     : t('pending_spin');
 
   card.classList.remove('hidden', 'is-empty');
@@ -258,6 +356,7 @@ function renderResultCard() {
         }
         <div class="result-actions">
           <button id="open-wiki-btn" class="btn-wiki">${t('btn_wiki')}</button>
+          ${selectedMethod ? `<button id="open-obs-btn" class="btn-obs">${t('btn_obs_mode')}</button>` : ''}
           ${selectedMethod ? `<button id="register-capture-btn" class="btn-capture">${t('btn_capture')}</button>` : ''}
         </div>
       </div>
@@ -293,6 +392,22 @@ function renderResultCard() {
         encounters: Math.max(1, encounterCount),
         initialTab: 'wiki',
       });
+    });
+  }
+
+  const obsBtn = document.getElementById('open-obs-btn');
+  if (obsBtn) {
+    obsBtn.addEventListener('click', async () => {
+      const obsUrl = buildObsUrl();
+      try {
+        await navigator.clipboard.writeText(obsUrl);
+        const orig = obsBtn.textContent;
+        obsBtn.textContent = t('obs_copied');
+        setTimeout(() => { obsBtn.textContent = orig; }, 2200);
+      } catch {
+        // Si el navegador bloquea el portapapeles, abrimos directamente la vista OBS
+      }
+      window.open(obsUrl, '_blank', 'noopener');
     });
   }
 
@@ -438,7 +553,7 @@ function renderCollection() {
 async function loadData() {
   const [pokemonRes, gamesRes] = await Promise.all([
     fetch('data/pokemon.json?v=18'),
-    fetch('data/games.json?v=19'),
+    fetch('data/games.json?v=22'),
   ]);
 
   allPokemon = await pokemonRes.json();
@@ -456,6 +571,46 @@ async function loadData() {
   });
 
   renderCollection();
+
+  // Si estamos en Modo OBS (?obs=1), leemos primero los parámetros de URL o localStorage y escuchamos cambios en vivo
+  if (IS_OBS_MODE) {
+    const params = new URLSearchParams(window.location.search);
+    const paramPokeId = Number(params.get('p')) || null;
+    const paramGameId = params.get('g') || null;
+    const paramMethodId = params.get('m') || null;
+    const paramEnc = params.has('e') ? Number(params.get('e')) : null;
+    if (params.has('charm')) hasShinyCharm = params.get('charm') === '1';
+
+    const restoreForObs = (preferUrl = false) => {
+      const stored = loadActiveHunt();
+      const pokeId = (preferUrl && paramPokeId) || stored?.pokemonId || paramPokeId;
+      const gameId = (preferUrl && paramGameId) || stored?.gameId || paramGameId;
+      const methodId = (preferUrl && paramMethodId) || stored?.methodId || paramMethodId;
+      const enc = (preferUrl && paramEnc !== null && !Number.isNaN(paramEnc))
+        ? paramEnc
+        : (stored?.encounters ?? paramEnc ?? 0);
+
+      selectedPokemon = pokeId ? allPokemon.find((p) => p.id === pokeId) : null;
+      selectedGame = gameId ? gamesData.games.find((g) => g.id === gameId) : null;
+      selectedMethod = methodId && gamesData.methods[methodId]
+        ? { id: methodId, ...gamesData.methods[methodId] }
+        : null;
+      encounterCount = enc;
+      stage = selectedPokemon && selectedGame && selectedMethod ? 'done' : 'pokemon';
+      renderObsOverlay();
+    };
+
+    restoreForObs(true);
+
+    // Sincronización en tiempo real si el usuario actualiza la cacería o el Amuleto desde otra pestaña
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'shr_active_hunt' || ev.key === 'shr_shiny_charm') {
+        hasShinyCharm = loadShinyCharm();
+        restoreForObs(false);
+      }
+    });
+    return;
+  }
 
   // Si había una cacería activa guardada en localStorage, la restauramos con su contador
   const savedHunt = loadActiveHunt();
@@ -482,6 +637,10 @@ async function loadData() {
 
 // 7. Arranque de la app
 async function init() {
+  if (IS_OBS_MODE) {
+    document.documentElement.classList.add('obs-mode');
+    document.body.classList.add('obs-mode');
+  }
   applyStaticTranslations();
   setupLanguageSwitcher();
   setupTabs();
@@ -498,7 +657,7 @@ async function init() {
     if (stage !== 'done' || !selectedMethod) return;
     const tag = document.activeElement?.tagName;
     const modalOpen = document.getElementById('capture-modal')?.open;
-    const rouletteVisible = document.getElementById('tab-roulette')?.classList.contains('active');
+    const rouletteVisible = IS_OBS_MODE || document.getElementById('tab-roulette')?.classList.contains('active');
     if (modalOpen || !rouletteVisible || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON') {
       return;
     }

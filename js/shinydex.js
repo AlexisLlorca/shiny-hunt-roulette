@@ -1,9 +1,9 @@
-import { loadShinyDex, saveShinyDex, exportBackupJson, importBackupJson } from './storage.js';
-import { getShinySpriteUrl, getVariantSpriteUrl } from './filters.js?v=21';
+import { loadShinyDex, saveShinyDex, exportBackupJson, importBackupJson, loadShinyCharm } from './storage.js?v=22';
+import { getShinySpriteUrl, getVariantSpriteUrl, getEffectiveOdds } from './filters.js?v=22';
 import { calculateShinyValue } from './rarity.js';
-import { renderPokemonWiki } from './pokewiki.js?v=21';
-import { downloadShinyShareCard } from './sharecard.js?v=21';
-import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=21';
+import { renderPokemonWiki } from './pokewiki.js?v=22';
+import { downloadShinyShareCard } from './sharecard.js?v=22';
+import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=22';
 
 const DEX_OPTIONS_KEY = 'shr_dex_variant_options';
 
@@ -122,10 +122,15 @@ export class ShinyDexManager {
       const methodId = document.getElementById('modal-method').value;
       const encounters = Math.max(1, Number(document.getElementById('modal-encounters').value) || 1);
 
-      const method = this.gamesData.methods[methodId];
+      const methodRaw = this.gamesData.methods[methodId];
+      const effectiveOdds = getEffectiveOdds(
+        methodRaw ? { id: methodId, ...methodRaw } : null,
+        gameId,
+        loadShinyCharm()
+      );
       const valuation = calculateShinyValue({
         pokemon: this.activePokemon,
-        method,
+        method: methodRaw ? { ...methodRaw, odds: effectiveOdds } : { odds: effectiveOdds },
         gender,
         form: formVal,
       });
@@ -156,14 +161,18 @@ export class ShinyDexManager {
     const methodSelect = document.getElementById('modal-method');
     methodSelect.innerHTML = '';
 
+    const hasCharm = loadShinyCharm();
     const methodIds = game ? game.methods : Object.keys(this.gamesData.methods);
     methodIds.forEach((mId) => {
       const m = this.gamesData.methods[mId];
       if (!m) return;
-      const mName = getMethodName({ id: mId, ...m });
+      const mObj = { id: mId, ...m };
+      const mName = getMethodName(mObj);
+      const effOdds = getEffectiveOdds(mObj, gameId, hasCharm);
+      const cleanName = mName.replace(/\s*\(1\/\d+\)/, '');
       const opt = document.createElement('option');
       opt.value = mId;
-      opt.textContent = mName.includes('1/') ? mName : `${mName} (1/${m.odds})`;
+      opt.textContent = `${cleanName} (1/${effOdds})`;
       if (mId === preselectedMethodId) opt.selected = true;
       methodSelect.appendChild(opt);
     });
@@ -173,10 +182,21 @@ export class ShinyDexManager {
     if (!this.activePokemon) return;
     const form = this.activeForm || 'Normal';
     const gender = this.activeGender || 'unknown';
+    const gameId = document.getElementById('modal-game').value;
     const methodId = document.getElementById('modal-method').value;
-    const method = this.gamesData.methods[methodId];
+    const methodRaw = this.gamesData.methods[methodId];
+    const effectiveOdds = getEffectiveOdds(
+      methodRaw ? { id: methodId, ...methodRaw } : null,
+      gameId,
+      loadShinyCharm()
+    );
 
-    const val = calculateShinyValue({ pokemon: this.activePokemon, method, gender, form });
+    const val = calculateShinyValue({
+      pokemon: this.activePokemon,
+      method: methodRaw ? { ...methodRaw, odds: effectiveOdds } : { odds: effectiveOdds },
+      gender,
+      form,
+    });
     const preview = document.getElementById('modal-rarity-preview');
     const tierName = getTierLabel(val.tier.id, val.tier.label);
     preview.innerHTML = `${t('modal_value_est')} <strong style="color:${val.tier.color}">${tierName} (${val.points} pts)</strong>`;

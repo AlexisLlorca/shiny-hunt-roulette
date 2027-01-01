@@ -88,6 +88,7 @@
     "masuda_gen5": {
       "name": "Método Masuda Gen 5 (1/1365)",
       "odds": 1365,
+      "charmOdds": 1024,
       "appliesTo": ["breedable"],
       "description": "Crianza con progenitores de distinto idioma en 5.ª gen (1/1024 con Amuleto en N2/B2)."
     },
@@ -100,12 +101,14 @@
     "random_4096": {
       "name": "Encuentros Aleatorios (1/4096)",
       "odds": 4096,
+      "charmOdds": 1365,
       "appliesTo": ["wild"],
       "description": "Full Odds estándar desde 6.ª generación (1/1365 con Amuleto Iris)."
     },
     "soft_reset_4096": {
       "name": "Soft Reset (1/4096)",
       "odds": 4096,
+      "charmOdds": 1365,
       "appliesTo": ["static"],
       "description": "Reiniciar delante de un encuentro fijo, ultraente o legendario."
     },
@@ -119,18 +122,21 @@
     "masuda": {
       "name": "Método Masuda (1/683)",
       "odds": 683,
+      "charmOdds": 512,
       "appliesTo": ["breedable"],
       "description": "Crianza con dos Pokémon de distinto idioma (1/512 con Amuleto Iris)."
     },
     "horde": {
       "name": "Encuentros de Horda (5x)",
       "odds": 819,
+      "charmOdds": 273,
       "appliesTo": ["wild"],
       "description": "5 Pokémon por encuentro con Dulce Aroma (~1/819 efectivo, ~1/273 con Amuleto)."
     },
     "chain_fishing": {
       "name": "Cadena de Pesca (1/100)",
       "odds": 100,
+      "charmOdds": 96,
       "appliesTo": ["wild"],
       "onlyPokemon": [60, 61, 62, 72, 73, 90, 98, 116, 117, 118, 119, 120, 129, 130, 147, 148, 170, 171, 211, 222, 223, 224, 318, 319, 320, 321, 339, 340, 341, 342, 349, 366, 369, 370, 550, 594, 690, 691, 692, 693],
       "description": "Encadenar 20+ capturas seguidas pescando sin moverte ni fallar."
@@ -150,18 +156,21 @@
     "dexnav": {
       "name": "DexNav (RO/ZA)",
       "odds": 512,
+      "charmOdds": 273,
       "appliesTo": ["wild"],
       "description": "Búsqueda dirigida con DexNav en Hoenn (sube con el nivel de búsqueda hasta ~1/173)."
     },
     "sos_chain": {
       "name": "Cadena S.O.S. (1/315)",
       "odds": 315,
+      "charmOdds": 273,
       "appliesTo": ["wild"],
       "description": "Encadenar 31+ llamadas de auxilio con Nerviosfera (1/273 con Amuleto Iris)."
     },
     "island_scan": {
       "name": "Escáner Insular (1/4096)",
       "odds": 4096,
+      "charmOdds": 1365,
       "appliesTo": ["wild"],
       "description": "Cazar los Pokémon diarios del Escáner QR en Alola (1/1365 con Amuleto)."
     },
@@ -181,24 +190,28 @@
     "catch_combo": {
       "name": "Combo de Captura 31+ (1/341)",
       "odds": 341,
+      "charmOdds": 273,
       "appliesTo": ["wild"],
       "description": "Capturar 31+ seguidos de la misma especie (1/273 con Amuleto Iris y Colonia)."
     },
     "lure_overworld": {
       "name": "Colonia en Overworld (1/2048)",
       "odds": 2048,
+      "charmOdds": 1024,
       "appliesTo": ["wild"],
       "description": "Encuentros visibles en el mapa usando Colonia sin cadena (1/1024 con Amuleto)."
     },
     "ko_method_swsh": {
       "name": "Método K.O. / Pokémon Brillantes (500+)",
-      "odds": 512,
+      "odds": 683,
+      "charmOdds": 512,
       "appliesTo": ["wild"],
       "description": "Derrotar 500 de la misma especie aumenta la probabilidad en auras brillantes (1/512 con Amuleto)."
     },
     "dynamax_adventures": {
       "name": "Aventura Dinamax (1/300)",
       "odds": 300,
+      "charmOdds": 100,
       "appliesTo": ["wild", "static", "dynamax"],
       "excludePokemon": [377, 378, 379, 486, 638, 639, 640, 894, 895],
       "description": "Rutas en las Nieves de la Corona (1/100 con Amuleto Iris, ideal para legendarios)."
@@ -231,24 +244,28 @@
     "pla_research": {
       "name": "Pokédex Nivel 10 / Perfeccionada (Hisui)",
       "odds": 1024,
+      "charmOdds": 585,
       "appliesTo": ["wild"],
       "description": "Completar o perfeccionar la entrada de la Pokédex en Hisui (hasta 1/585 con Amuleto)."
     },
     "pla_outbreak": {
       "name": "Aparición Masiva (Hisui — 1/158)",
       "odds": 158,
+      "charmOdds": 128,
       "appliesTo": ["wild"],
       "description": "Apariciones masivas estándar en Leyendas: Arceus (hasta 1/128 perfeccionada + Amuleto)."
     },
     "pla_mmo": {
       "name": "Aparición Supermasiva / MMO (Hisui)",
       "odds": 315,
+      "charmOdds": 216,
       "appliesTo": ["wild"],
       "description": "Tormentas de apariciones supermasivas con múltiples hordas y Alfas (hasta 1/216)."
     },
     "pla_distortion": {
       "name": "Distorsión Espaciotemporal (Hisui)",
       "odds": 2048,
+      "charmOdds": 819,
       "appliesTo": ["wild"],
       "onlyPokemon": [81, 82, 133, 134, 135, 136, 137, 155, 196, 197, 212, 215, 233, 408, 409, 410, 411, 461, 462, 470, 471, 474, 501, 700, 722],
       "description": "Cazar Pokémon exclusivos de las Distorsiones Espaciotemporales en Hisui."
@@ -256,18 +273,21 @@
     "outbreak_sv": {
       "name": "Brote Masivo 60+ (sin Bocadillo)",
       "odds": 1365,
+      "charmOdds": 819,
       "appliesTo": ["wild"],
       "description": "Derrotar 60 Pokémon en un brote masivo de Paldea (1/819 con Amuleto Iris)."
     },
     "sandwich": {
       "name": "Bocadillo Poder Variocolor Nv. 3",
       "odds": 1024,
+      "charmOdds": 683,
       "appliesTo": ["wild"],
       "description": "Encuentros aislados por tipo con bocadillo de especias ocultas (1/683 con Amuleto)."
     },
     "outbreak_sandwich": {
       "name": "Brote Masivo (60+) y Bocadillo Nv. 3",
-      "odds": 512,
+      "odds": 683,
+      "charmOdds": 512,
       "appliesTo": ["wild"],
       "description": "Derrotar 60 en un brote masivo + Poder Variocolor Nv. 3 (1/512 con Amuleto Iris)."
     },
@@ -280,18 +300,21 @@
     "za_overworld": {
       "name": "Zonas Salvajes / Viaje Rápido (Luminalia — 1/4096)",
       "odds": 4096,
+      "charmOdds": 1024,
       "appliesTo": ["wild"],
       "description": "Reinicio rápido de apariciones en Ciudad Luminalia (1/1024 con Amuleto Iris)."
     },
     "za_hyperspace_donut": {
       "name": "Portales Hiperespacio + Donut Variocolor (Megadimensión)",
-      "odds": 512,
+      "odds": 683,
+      "charmOdds": 512,
       "appliesTo": ["wild"],
       "description": "Portales de la Megadimensión con Donuts de Ansha (Poder Variocolor) y método S.A.D."
     },
     "za_legendary_scan": {
       "name": "Escaneo Especial 5★ — Hiperespacio (Megadimensión)",
       "odds": 1024,
+      "charmOdds": 512,
       "appliesTo": ["static"],
       "onlyPokemon": [380, 381, 638, 639, 640],
       "description": "Portales legendarios 5★ tras la Misión 188 (Latias, Latios y Espadachines Místicos)."

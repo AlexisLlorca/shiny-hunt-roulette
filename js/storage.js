@@ -3,6 +3,7 @@ const KEYS = {
   OWNED_GAMES: 'shr_owned_games',
   SHINYDEX: 'shr_shinydex',
   ACTIVE_HUNT: 'shr_active_hunt',
+  SHINY_CHARM: 'shr_shiny_charm',
 };
 
 // Juegos marcados por defecto la primera vez que abres la app
@@ -48,6 +49,15 @@ export function saveActiveHunt(hunt) {
 
 export function clearActiveHunt() {
   localStorage.removeItem(KEYS.ACTIVE_HUNT);
+}
+
+// Estado del toggle Amuleto Iris (Shiny Charm)
+export function loadShinyCharm() {
+  return localStorage.getItem(KEYS.SHINY_CHARM) === 'true';
+}
+
+export function saveShinyCharm(enabled) {
+  localStorage.setItem(KEYS.SHINY_CHARM, enabled ? 'true' : 'false');
 }
 
 // Exportar e importar copia de seguridad completa en JSON
