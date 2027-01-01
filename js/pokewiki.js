@@ -1,7 +1,7 @@
 // Módulo Mini-Wiki en español de España: carga bajo demanda desde PokéAPI
 // estadísticas base, tipos, habilidades oficiales en español y rutas con % de aparición
 
-import { getLang, t } from './i18n.js?v=17';
+import { getLang, t } from './i18n.js?v=21';
 
 const wikiCache = new Map();
 const abilityNameCache = new Map();

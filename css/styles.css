@@ -1060,6 +1060,38 @@ h1, h2, h3, h4 {
   margin-top: 0.45rem;
 }
 
+.capture-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.btn-share-card {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 7px;
+  padding: 0.24rem 0.55rem;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+}
+
+.btn-share-card:hover:not(:disabled) {
+  background: rgba(251, 191, 36, 0.28);
+  border-color: var(--accent);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-share-card:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .btn-delete {
   background: rgba(239, 68, 68, 0.14);
   border: 1px solid rgba(239, 68, 68, 0.35);

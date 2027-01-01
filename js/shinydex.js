@@ -1,8 +1,9 @@
 import { loadShinyDex, saveShinyDex, exportBackupJson, importBackupJson } from './storage.js';
-import { getShinySpriteUrl, getVariantSpriteUrl } from './filters.js?v=17';
+import { getShinySpriteUrl, getVariantSpriteUrl } from './filters.js?v=21';
 import { calculateShinyValue } from './rarity.js';
-import { renderPokemonWiki } from './pokewiki.js?v=17';
-import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=17';
+import { renderPokemonWiki } from './pokewiki.js?v=21';
+import { downloadShinyShareCard } from './sharecard.js?v=21';
+import { t, getGameName, getMethodName, getTierLabel } from './i18n.js?v=21';
 
 const DEX_OPTIONS_KEY = 'shr_dex_variant_options';
 
@@ -328,8 +329,29 @@ export class ShinyDexManager {
           <strong style="color:${c.tier.color}">[${tierName} · ${c.points} pts]</strong>
           ${detailsText}
         </span>
-        <button type="button" class="btn-delete" title="Eliminar">✕</button>
+        <div class="capture-row-actions">
+          <button type="button" class="btn-share-card" title="${t('share_card_title')}">${t('share_card_btn')}</button>
+          <button type="button" class="btn-delete" title="Eliminar">✕</button>
+        </div>
       `;
+      const shareBtn = row.querySelector('.btn-share-card');
+      shareBtn.addEventListener('click', async () => {
+        const originalText = shareBtn.textContent;
+        shareBtn.disabled = true;
+        shareBtn.textContent = t('share_card_generating');
+        try {
+          await downloadShinyShareCard({
+            pokemon: this.activePokemon,
+            capture: c,
+            gamesData: this.gamesData,
+          });
+        } catch (err) {
+          console.error('Error generando tarjeta PNG:', err);
+        } finally {
+          shareBtn.disabled = false;
+          shareBtn.textContent = originalText;
+        }
+      });
       row.querySelector('.btn-delete').addEventListener('click', () => {
         this.captures = this.captures.filter((item) => item.uid !== c.uid);
         saveShinyDex(this.captures);
